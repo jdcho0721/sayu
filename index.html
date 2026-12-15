@@ -1,1673 +1,291 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>반가워, 사유 · 시간을 건너는 판</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>천의 집 — 손끝으로 돌아오는 집</title>
 <style>
-:root{
-  --bg:#14110d;--panel:#1f1a14;--ink:#f7f1e4;--muted:#d6ccb8;
-  --gold:#f0c766;--line:#6b5d48;--focus:#ffffff;--zone-bg:rgba(240,199,102,0.08);
-}
-body[data-era="past"]{--bg:#1c130b;--panel:#2a1d11;--gold:#f2b866}
-body[data-era="deep-past"]{--bg:#220f08;--panel:#331a0f;--gold:#ff9e5e}
-body[data-era="present"]{--bg:#111713;--panel:#1b241e;--gold:#e8cd72}
-body[data-era="future"]{--bg:#0c1520;--panel:#142233;--gold:#8fd3ff}
-body[data-era="deep-future"]{--bg:#06070b;--panel:#10121a;--gold:#c7b8ff}
-body[data-era="edge"]{--bg:#140c16;--panel:#22152a;--gold:#f0a3d0}
-
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{
-  margin:0;padding:0;width:100%;height:100%;
-  background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  font-size:1.15rem;line-height:1.7;
-  overflow-x:hidden;touch-action:none;user-select:none;
-  transition:background .6s;
-}
-
-/* 상시 고정 단일 메뉴 버튼 */
-#menu-btn{
-  position:fixed;top:14px;right:14px;z-index:900;
-  min-width:88px;min-height:54px;padding:10px 18px;
-  border-radius:999px;border:2px solid var(--gold);
-  background:var(--panel);color:var(--gold);
-  font:inherit;font-weight:800;font-size:1.05rem;
-  cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5);
-}
-#menu-btn:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
-
-/* 메인 터치 캔버스 */
-main#scene{
-  width:100%;min-height:100vh;max-width:760px;
-  margin:0 auto;padding:78px 20px 36px;
-  display:flex;flex-direction:column;justify-content:space-between;
-}
-
-/* 시작 화면 전용 */
-.start-wrap{
-  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:24px;
-}
-.start-wrap h1{font-size:clamp(1.9rem,6vw,2.6rem);margin:0}
-.start-wrap .sub{color:var(--gold);font-weight:800;font-size:1rem;letter-spacing:.05em}
-#start-btn{
-  width:100%;max-width:360px;min-height:96px;
-  border-radius:24px;border:3px solid var(--gold);
-  background:var(--gold);color:#1a140b;
-  font:inherit;font-weight:900;font-size:1.45rem;
-  cursor:pointer;box-shadow:0 8px 28px rgba(240,199,102,.3);
-}
-#start-btn:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
-
-/* 일반 장면 헤더 및 서사 */
-.header-block h1{font-size:clamp(1.45rem,4.5vw,2rem);line-height:1.3;margin:0 0 12px;word-break:keep-all}
-.header-block h1 .era{display:block;font-size:.88rem;letter-spacing:.05em;color:var(--gold);font-weight:800;margin-bottom:4px}
-.header-block h1:focus{outline:none}
-
-.scene-img-box{
-  position:relative;border-radius:16px;overflow:hidden;
-  border:2px solid var(--line);margin:0 0 14px;background:#000;
-}
-.scene-img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.img-caption-hint{
-  position:absolute;bottom:8px;right:10px;
-  background:rgba(0,0,0,.72);color:var(--gold);
-  font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px;
-}
-
-.say{
-  white-space:pre-line;background:var(--panel);
-  border:1px solid var(--line);border-radius:16px;
-  padding:18px 20px;margin:0 0 14px;word-break:keep-all;
-}
-.status{
-  border-left:6px solid var(--gold);padding:12px 16px;margin:0 0 14px;
-  font-weight:700;background:rgba(0,0,0,.3);border-radius:8px;word-break:keep-all;
-}
-
-/* 터치 인터랙션 패드 (시련 및 선택 영역) */
-.touch-pad{
-  flex:1;min-height:240px;
-  display:grid;gap:12px;margin-top:8px;
-}
-.touch-pad.cols-3{grid-template-columns:repeat(3,1fr)}
-.touch-pad.cols-7{grid-template-columns:repeat(7,1fr);gap:6px}
-.touch-pad.rows-2{grid-template-rows:repeat(2,1fr)}
-.touch-pad.rows-3{grid-template-rows:repeat(3,1fr)}
-
-.t-zone{
-  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
-  padding:14px 10px;border-radius:16px;
-  border:2px dashed var(--gold);background:var(--zone-bg);
-  color:var(--ink);font-weight:800;word-break:keep-all;
-  transition:transform .12s, background .15s;
-}
-.t-zone.active,.t-zone:focus-visible{
-  background:rgba(240,199,102,.25);border-style:solid;transform:scale(0.98);
-  outline:3px solid var(--focus);
-}
-.t-zone.done{border-color:#78d696;background:rgba(120,214,150,.15)}
-.t-zone small{display:block;font-size:.82rem;color:var(--muted);font-weight:600;margin-top:4px}
-
-/* 입력창 (열쇠/물음 기록용 - 음성/텍스트 겸용) */
-.field{display:grid;gap:8px;margin:10px 0 14px}
-.field label{font-weight:700;color:var(--gold)}
-.field input{
-  font:inherit;color:#111;background:#fff;
-  border:3px solid var(--gold);border-radius:14px;
-  padding:14px 16px;min-height:58px;touch-action:auto;user-select:auto;
-}
-
-.gesture-guide{
-  margin-top:14px;padding:10px 14px;border-radius:12px;
-  background:rgba(255,255,255,.05);color:var(--muted);
-  font-size:.92rem;text-align:center;font-weight:600;
-}
-
-ul.marks{margin:0 0 14px;padding:0 0 0 1.2em}
-ul.marks li{margin:0 0 8px}
-
-/* 메뉴 모달 */
-#menu-modal{
-  position:fixed;inset:0;z-index:1000;
-  background:rgba(10,8,6,.94);color:var(--ink);
-  display:none;flex-direction:column;justify-content:space-between;
-  padding:24px 20px 32px;overflow-y:auto;touch-action:auto;
-}
-#menu-modal.open{display:flex}
-.menu-inner{max-width:680px;width:100%;margin:0 auto;display:grid;gap:14px}
-.menu-inner h2{margin:0 0 6px;color:var(--gold);font-size:1.5rem}
-.menu-card{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:16px;padding:16px 18px;
-}
-.menu-card h3{margin:0 0 8px;color:var(--gold);font-size:1.1rem}
-.menu-card p{margin:0;font-size:.98rem;line-height:1.6}
-.menu-btn-item{
-  width:100%;min-height:58px;padding:12px 16px;
-  border-radius:14px;border:2px solid var(--gold);
-  background:transparent;color:var(--ink);
-  font:inherit;font-weight:800;text-align:left;
-  display:flex;justify-content:space-between;align-items:center;
-  cursor:pointer;margin-top:8px;
-}
-.menu-btn-item.close-btn{
-  background:var(--gold);color:#1a140b;justify-content:center;margin-top:12px;
-}
-.menu-btn-item:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
-
-.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-</style>
-</head>
-<body data-era="present">
-
-<!-- 상시 고정 단일 메뉴 버튼 -->
-<button type="button" id="menu-btn" aria-haspopup="dialog" aria-controls="menu-modal" aria-label="메뉴 열기">메뉴</button>
-
-<!-- 메인 터치/스와이프 무대 -->
-<main id="scene" aria-labelledby="t"></main>
-
-<!-- 스크린 리더 실시간 안내 영역 -->
-<div id="live" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-
-<!-- 메뉴 다이얼로그 -->
-<div id="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menu-title">
-  <div class="menu-inner">
-    <h2 id="menu-title" tabindex="-1">반가워, 사유 · 메뉴</h2>
-
-    <div class="menu-card">
-      <h3>1. 작품 소개</h3>
-      <p>국보 금동미륵보살반가사유상 「사유」를 지키기 위해 과거, 현재, 미래의 여섯 시간을 건너는 촉각·청각 중심 인터랙티브 이야기입니다. 1,400년 전 주조의 흔적과 수리 자국, 닿을 듯 멈춘 손끝의 여백을 소리와 진동으로 경험합니다.</p>
-    </div>
-
-    <div class="menu-card">
-      <h3>2. 이용 방법 (터치 및 스와이프)</h3>
-      <p>• <strong>화면 터치 / 문지르기</strong>: 화면의 사물, 인물, 시련 구역을 만지면 설명과 공간 음향·진동이 반응합니다.<br>
-         • <strong>두 번 탭(더블 탭)</strong>: 선택한 사물이나 구역을 실행(발굴, 선택, 붙이기, 종 울리기)합니다.<br>
-         • <strong>오른쪽으로 쓸어 넘기기(→)</strong>: 다음 장면으로 이동합니다.<br>
-         • <strong>왼쪽으로 쓸어 넘기기(←)</strong>: 이전 장면으로 돌아갑니다.</p>
-    </div>
-
-    <div class="menu-card">
-      <h3>3. 소리 및 접근성 설정</h3>
-      <button type="button" class="menu-btn-item" id="opt-sound">
-        <span>배경 및 공간 효과음</span><strong id="val-sound">켜짐</strong>
-      </button>
-      <button type="button" class="menu-btn-item" id="opt-tts">
-        <span>자동 음성 안내 (TTS)</span><strong id="val-tts">켜짐</strong>
-      </button>
-      <button type="button" class="menu-btn-item" id="opt-vib">
-        <span>진동 피드백</span><strong id="val-vib">켜짐</strong>
-      </button>
-      <button type="button" class="menu-btn-item" id="opt-reset">
-        <span>처음부터 다시 시작하기</span><strong>초기화</strong>
-      </button>
-    </div>
-
-    <button type="button" class="menu-btn-item close-btn" id="menu-close">메뉴 닫고 게임으로 돌아가기</button>
-  </div>
-</div>
-
+:root{color-scheme:dark;--bg:#11131a;--fg:#faf6ed;--panel:#212634;--accent:#ffe39b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.15rem/1.8 system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:100px 20px 50px}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.4}
+button,input,select{font:inherit}button{min-height:64px;border:2px solid var(--accent);border-radius:14px;background:var(--panel);color:var(--fg);padding:12px 18px;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:4px solid white;outline-offset:4px}
+button[disabled]{opacity:.55;cursor:default}
+h1:focus-visible{outline:4px solid white;outline-offset:5px}
+#menuOpen{position:fixed;right:16px;top:16px;z-index:5;background:#212634}
+.start{min-height:65vh;display:grid;place-items:center}.start button{min-width:260px}
+.panel{padding:20px;border:1px solid #98a4b8;border-radius:18px;background:var(--panel);white-space:pre-line}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.grid button{text-align:left}button small{display:block;font-size:.85rem;font-weight:normal}
+.world{position:relative;border-radius:20px;border:2px solid #98a4b8;overflow:hidden;margin:18px 0;background:#424759;touch-action:pan-y}
+.world svg{display:block;width:100%;height:auto}.world svg .cloth{transition:opacity .3s}.world svg .reveal{transition:opacity .3s}
+.status{padding:14px;border-left:6px solid var(--accent);background:var(--panel)}.next{width:100%;margin-top:16px;background:#3b3526}
+dialog{width:min(94vw,620px);max-height:90vh;overflow:auto;border:2px solid var(--accent);border-radius:20px;background:var(--panel);color:var(--fg);padding:24px}
+dialog::backdrop{background:#000c}dialog button{width:100%;margin:6px 0}label{display:block;margin:12px 0}
+input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+details{padding:12px 0}.ribbon{height:70px;border-radius:15px;display:flex;justify-content:space-around;align-items:center;background:#141a25;overflow:hidden}
+.ribbon span{display:block;width:8px;height:55px;background:#ddd1b1;transition:transform .5s}
+.ribbon.gather span{transform:translateX(var(--pull)) rotate(45deg);height:30px}
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body><button id="menuOpen" hidden aria-haspopup="dialog" aria-controls="menu">메뉴</button>
+<main id="app"></main><div class="sr" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="menu" aria-labelledby="menuTitle"><h2 id="menuTitle">천의 집 메뉴</h2>
+<button id="closeMenu">닫고 작품으로 돌아가기</button>
+<details><summary>작품 소개</summary><p>친숙한 집을 손과 소리로 더듬을수록 낯선 집이 다시 나타납니다. 가리면서 발견하기, 잠시 모였다 흩어지기, 우연의 말을 만나기를 경험하는 보고서 기반 창작입니다.</p></details>
+<details><summary>이용 방법</summary><p>지붕·벽·창·문 영역을 하나씩 활성화하여 천을 칠하세요. 화면 읽기 프로그램에서는 기본 탐색 후 두 번 탭합니다. 모두 찾으면 ‘안쪽 집으로’를 활성화합니다. 실 모으기는 시작과 풀기를 따로 누를 수 있습니다. 숨을 참을 필요가 없습니다. Tab과 Enter로 모든 기능을 조작할 수 있습니다.</p></details>
+<label><input id="sound" type="checkbox" checked> 효과음 켜기</label>
+<label><input id="voice" type="checkbox"> 자체 음성 안내 켜기 — 화면 읽기 프로그램 사용 시 끄기</label>
+<label><input id="haptic" type="checkbox" checked> 지원 기기에서 진동 사용</label>
+<label><input id="ambient" type="checkbox"> 선택한 리듬에 맞춰 짧게 진동하기</label>
+<label>선택적 리듬 <select id="rhythm"><option value="2500">고요한 리듬 — 2.5초</option><option value="4000">깊은 리듬 — 4초</option></select></label>
+<p>이 리듬은 숨 참기나 호흡 훈련이 아닙니다. 편하게 호흡하고, 불편하면 즉시 중지하세요. 자동 진동은 20초 후 종료됩니다.</p>
+<button id="repeat">현재 장면 다시 안내</button>
+<button id="previous">이전 장면</button>
+<button id="skip">이 장면을 건너뛰고 다음으로</button>
+<button id="restart">처음부터 다시</button>
+</dialog>
 <script>
 'use strict';
-
-const IMG = {
-  fingertips: '녹슨 청동 손끝과 금빛 손끝이 닿기 직전에 멈춰 있고, 그 틈에 빛줄기가 선다.',
-  garden: '달밤의 정원. 석등 사이 돌 좌대 위에 녹슨 청동상이 턱을 괴고 앉아 있다.',
-  'tae-lantern': '등불을 든 유태양이 밤 정원을 지나 유리장 쪽으로 걸어간다.',
-  tae: '금관을 쓴 유태양이 차갑게 웃으며 이쪽을 손가락으로 가리킨다.',
-  elder: '석등 사이에서 보자기에 싼 청동 그릇을 안은 흰 수염의 노인, 흙손 영감이 이쪽을 본다.',
-  reach: '푸른 녹이 슨 청동 손이 촛불 켜진 전시실의 빛나는 유리장을 향해 뻗는다.',
-  museum: '빛줄기가 드는 어두운 전시실에 유리장들이 서 있고, 가운데 유리장 안에 작은 금동상이 있다.',
-  sand: '매끈한 돌이 고운 흙을 쓸고 지나간 자리에 작은 조각 하나가 반짝인다.',
-  'sayu-case': '유리장 안, 금빛 둥근 빛을 등진 사유가 손끝을 뺨에 댈 듯 말 듯 하며 웃는다.',
-  pour: '가마 앞, 끓는 쇳물이 무늬 새긴 흙 거푸집으로 쏟아진다.',
-  robe: '금동 옷주름이 길게 흐르며 접힌 자리, 깊은 골짜기에 그늘이 고여 있다.',
-  rings: '어둠 속에 크기가 다른 청동 고리 다섯이 나란히 떠 있다.',
-  'palm-rings': '유리장 속 청동 손바닥 둘레로 빛의 물결이 둥글게 번진다.',
-  'sayu-hands': '빛 속에 앉은 사유가 웃고, 녹슨 청동 두 손이 그쪽으로 다가간다.',
-  'touch-gap': '벚꽃 아래, 녹슨 청동 손끝과 사람의 손끝이 닿기 직전에 멈췄다.',
-  together: '벚꽃 날리는 아침 정원, 사유가 좌대 위 청동상의 손을 잡고 있다.',
-  'sayu-blossom': '벚꽃 아래 사유가 돌아보며 웃는다.'
-};
-
-/* ================= 상태 관리 ================= */
-const SAVE_KEY = 'sayu-touch-v1';
-const fresh = () => ({
-  scene: 'start',
-  soundOn: true,
-  ttsOn: true,
-  vibOn: true,
-  hist: [],
-  keysDone: false,
-  at: 'garden',
-  done: [],
-  order: [],
-  prevOf: {},
-  arrive: {},
-  answers: {},
-  keys: { sound: 'rain', where: '', hand: '', scar: '', future: '' },
-  dig: { pos: 3, found: [], brushes: 0 },
-  fox: { round: 0, fell: 0, order: [], last: '' },
-  kiln: { head: 0, cut: 0 },
-  dok: { piece: 0, bounced: 0, wrong: 0 },
-  strait: { narrow: 0, step: 0, p: 0, push: 0, hits: 0 },
-  bell: { heard: [], wrong: 0 },
-  offer: { erasedOnce: false },
-  meet: { d: 3, touched: 0 }
-});
-
-let S = fresh();
-try {
-  const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-  if (v && v.scene) S = Object.assign(fresh(), v);
-} catch (e) {}
-
-function save() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
-}
-
-/* ================= 한국어 조사 및 텍스트 도우미 ================= */
-const SOUND_NAME = { rain: '빗방울 소리', heart: '심장 박동', chime: '처마 끝 풍경 소리' };
-const DEF = { hand: '갓 지은 밥그릇의 온기', scar: '무릎에 남은 어릴 적 흉터', future: '천천히 와도 괜찮아' };
-const K = k => (S.keys[k] && S.keys[k].trim()) || DEF[k];
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function j(word, a, b) {
-  const ch = String(word).trim().slice(-1).charCodeAt(0);
-  if (ch < 0xac00 || ch > 0xd7a3) return b;
-  return (ch - 0xac00) % 28 ? a : b;
-}
-const q = w => '「' + w + '」';
-
-/* ================= 진동 피드백 (Haptics) ================= */
-function vib(pattern) {
-  if (!S.vibOn) return;
-  try {
-    if (navigator.vibrate) navigator.vibrate(pattern);
-  } catch (e) {}
-}
-const HAPTIC = {
-  tap: () => vib(25),
-  near: (lvl) => vib(lvl === 3 ? [40, 50, 40, 50, 60] : lvl === 2 ? [35, 70, 35] : 20),
-  ok: () => vib([50, 60, 90]),
-  warn: () => vib([120, 80, 120]),
-  swipe: () => vib(30)
-};
-
-/* ================= 음성 합성 및 스크린 리더 안내 ================= */
-const $live = document.getElementById('live');
-let lastSpoken = '';
-
-function stopSpeech() {
-  try {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  } catch (e) {}
-}
-
-function speak(text, { interrupt = true, rate = 1.02 } = {}) {
-  if (!text) return;
-  lastSpoken = text;
-  // 스크린 리더(TalkBack / VoiceOver)용 라이브 리전 갱신
-  $live.textContent = '';
-  setTimeout(() => { $live.textContent = text; }, 50);
-
-  // 자체 TTS 음성 안내 (스크린 리더 미사용 환경에서도 음성 내비게이션 보장)
-  if (!S.ttsOn || S.scene === 'start') return;
-  try {
-    if ('speechSynthesis' in window) {
-      if (interrupt) window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ko-KR';
-      u.rate = rate;
-      window.speechSynthesis.speak(u);
-    }
-  } catch (e) {}
-}
-
-/* ================= 공간 음향 엔진 (Web Audio API) ================= */
-let AC = null;
-function ac() {
-  if (!S.soundOn) return null;
-  try {
-    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); }
-    if (AC.state === 'suspended') AC.resume();
-  } catch (e) { return null; }
-  return AC;
-}
-
-function out(c, gain, pan) {
-  const g = c.createGain();
-  g.gain.value = 0;
-  if (c.createStereoPanner) {
-    const p = c.createStereoPanner();
-    p.pan.value = Math.max(-1, Math.min(1, pan || 0));
-    g.connect(p);
-    p.connect(c.destination);
-  } else {
-    g.connect(c.destination);
-  }
-  return g;
-}
-
-function tone(f, dur, { type = 'sine', gain = .2, pan = 0, at = 0, glide = 0, attack = .01 } = {}) {
-  const c = ac(); if (!c) return;
-  const t = c.currentTime + at, o = c.createOscillator(), g = out(c, gain, pan);
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, t + dur);
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(gain, t + attack);
-  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); o.start(t); o.stop(t + dur + .05);
-}
-
-function noise(dur, { freq = 1200, qVal = 1, gain = .2, pan = 0, at = 0, type = 'bandpass' } = {}) {
-  const c = ac(); if (!c) return;
-  const t = c.currentTime + at, len = Math.max(1, Math.floor(c.sampleRate * dur));
-  const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const src = c.createBufferSource(); src.buffer = buf;
-  const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = qVal;
-  const g = out(c, gain, pan);
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  src.connect(f); f.connect(g); src.start(t);
-}
-
-function keySound(kind = S.keys.sound, level = 1, pan = 0) {
-  const n = [1, 1, 2, 4][level] || 1;
-  const gap = [0, .45, .28, .14][level] || .45;
-  const vol = [.09, .12, .18, .24][level] || .12;
-  for (let i = 0; i < n; i++) {
-    const at = i * gap;
-    if (kind === 'rain') {
-      noise(.06, { freq: 2400 + Math.random() * 1600, qVal: 6, gain: vol * 1.6, pan, at });
-      noise(.05, { freq: 1500, qVal: 5, gain: vol, pan, at: at + .08 });
-    } else if (kind === 'heart') {
-      tone(64, .16, { gain: vol * 1.9, pan, at });
-      tone(54, .14, { gain: vol * 1.4, pan, at: at + .16 });
-    } else {
-      tone(1318, .85, { gain: vol * .75, pan, at });
-      tone(1975, .55, { gain: vol * .38, pan, at });
-      tone(2793, .35, { gain: vol * .22, pan, at });
-    }
-  }
-}
-
-const SFX = {
-  cross: (dir = 1) => {
-    tone(dir > 0 ? 220 : 330, .9, { gain: .08, glide: dir > 0 ? 2.2 : 0.5, pan: dir * 0.6 });
-    noise(.7, { freq: 650, qVal: .7, gain: .05, pan: dir * 0.6 });
-  },
-  ok: () => [523, 659, 784].forEach((f, i) => tone(f, .45, { gain: .13, at: i * .08, type: 'triangle' })),
-  win: () => [392, 440, 523, 587, 659].forEach((f, i) => tone(f, .65, { gain: .14, at: i * .1, type: 'triangle' })),
-  no: () => tone(175, .32, { gain: .13, type: 'triangle', glide: .8 }),
-  brush: (pan = 0) => noise(.24, { freq: 850, qVal: .9, gain: .14, pan }),
-  fox: () => {
-    tone(880, .6, { gain: .07, glide: 1.5 });
-    tone(1320, .6, { gain: .05, glide: 1.3, at: .07 });
-  },
-  knock: () => {
-    noise(.05, { freq: 2200, qVal: 3, gain: .14 });
-    tone(140, .08, { gain: .11 });
-    noise(.05, { freq: 1700, qVal: 3, gain: .12, at: .2 });
-  },
-  bounce: () => tone(300, .25, { gain: .13, glide: .5, type: 'square' }),
-  ash: () => { noise(.55, { freq: 400, qVal: .5, gain: .11, type: 'lowpass' }); tone(90, .45, { gain: .1 }); },
-  regrow: () => tone(140, .45, { gain: .13, type: 'sawtooth', glide: 1.5 }),
-  rock: () => { for (let i = 0; i < 4; i++) noise(.04, { freq: 3000, qVal: 2, gain: .13, pan: -.9, at: i * .05 }); },
-  whirl: () => { noise(.9, { freq: 160, qVal: 1, gain: .2, pan: .9, type: 'lowpass' }); tone(70, .9, { gain: .1, pan: .9 }); },
-  current: (dir) => noise(.85, { freq: 520, qVal: .6, gain: .18, pan: dir * .9 }),
-  bell: (i, pan = 0) => {
-    if (i === 0) { tone(196, 2.5, { gain: .18, pan }); tone(392, 1.8, { gain: .06, pan }); }
-    else if (i === 1) { tone(880, .65, { gain: .16, pan }); tone(1760, .35, { gain: .05, pan }); }
-    else { tone(330, 1.5, { gain: .14, pan }); tone(338, 1.5, { gain: .14, pan }); noise(.4, { freq: 900, qVal: 2, gain: .06, pan }); }
-  },
-  warm: (d) => tone([0, 460, 340, 260][d] || 260, .55, { gain: .12, type: 'triangle' }),
-  touch: () => { tone(200, .3, { gain: .16, glide: .5 }); noise(.15, { freq: 300, gain: .1 }); }
-};
-
-/* 녹음된 인물 음성(존재할 경우 재생, 없으면 무음 처리) */
-let vAudio = null;
-function stopVoice() {
-  if (vAudio) { vAudio.onended = null; vAudio.pause(); vAudio = null; }
-}
-function playVoiceFiles(ids) {
-  stopVoice();
-  if (!S.soundOn || !ids || !ids.length) return;
-  let idx = 0;
-  const next = () => {
-    if (idx >= ids.length) return;
-    vAudio = new Audio('voice/' + ids[idx++] + '.mp3');
-    vAudio.onended = next;
-    vAudio.play().catch(() => {});
-  };
-  next();
-}
-
-/* ================= 화면 전환 및 제스처 제어 ================= */
-const $scene = document.getElementById('scene');
-let current = null, timers = [], loopT = null;
-
-function clearTimers() {
-  timers.forEach(t => clearInterval(t));
-  timers = [];
-  clearTimeout(loopT);
-  loopT = null;
-}
-
-function go(id, push = true) {
-  clearTimers();
-  stopVoice();
-  stopSpeech();
-  if (push && S.scene !== 'start' && S.scene !== id) {
-    S.hist.push(S.scene);
-    if (S.hist.length > 60) S.hist.shift();
-  }
-  S.scene = id;
-  save();
-  draw(true);
-}
-
-function back() {
-  if (S.scene === 'start') {
-    speak('시작 화면입니다. 화면 가운데의 소리 켜고 시작 버튼을 눌러주세요.');
-    return;
-  }
-  const id = S.hist.pop();
-  if (!id) {
-    SFX.no();
-    HAPTIC.warn();
-    speak('더 돌아갈 이전 장면이 없습니다.');
-    return;
-  }
-  SFX.cross(-1);
-  HAPTIC.swipe();
-  go(id, false);
-  setTimeout(() => speak('이전 장면으로 돌아왔습니다. ' + (current ? current.title : ''), { interrupt: false }), 120);
-}
-
-function nextBySwipe() {
-  if (S.scene === 'start') {
-    speak('먼저 화면 가운데의 소리 켜고 시작 버튼을 눌러주세요.');
-    return;
-  }
-  if (current && typeof current.onSwipeNext === 'function') {
-    SFX.cross(1);
-    HAPTIC.swipe();
-    current.onSwipeNext();
-  } else {
-    SFX.no();
-    HAPTIC.warn();
-    speak('이 장면에서는 먼저 화면을 터치해 시련을 마쳐야 다음 장면으로 넘어갈 수 있습니다.');
-  }
-}
-
-/* ================= 장면 정의 ================= */
-const SCENES = {};
-
-/* ---- 1. 시작 화면: 소리 켜고 시작 버튼 하나만 표시 ---- */
-SCENES.start = () => ({
-  tone: 'present',
-  title: '반가워, 사유',
-  render() {
-    $scene.innerHTML = `
-      <div class="start-wrap">
-        <p class="sub">소리와 진동으로 만나는 촉각 이야기</p>
-        <h1 id="t" tabindex="-1">반가워, 사유</h1>
-        <button type="button" id="start-btn" aria-label="소리 켜고 시작. 누르면 소리와 음성 안내가 켜지고 게임 방법을 안내합니다.">소리 켜고 시작</button>
-      </div>
-    `;
-    const btn = document.getElementById('start-btn');
-    btn.addEventListener('click', () => {
-      S.soundOn = true;
-      S.ttsOn = true;
-      S.vibOn = true;
-      ac();
-      SFX.ok();
-      HAPTIC.ok();
-      go('guide');
-    });
-    btn.focus();
-  }
-});
-
-/* ---- 시작 직후 음성 게임 방법 안내 ---- */
-SCENES.guide = () => ({
-  tone: 'present',
-  era: '이용 안내 · 소리와 손끝의 길잡이',
-  title: '게임 방법 안내',
-  img: 'fingertips',
-  text: '환영합니다. 이 이야기는 금동 반가사유상 「사유」를 지키기 위해 과거, 현재, 미래의 여섯 시간을 오가는 여정입니다.\n' +
-        '별도의 복잡한 버튼 없이 손가락 터치와 쓸어 넘기기만으로 진행합니다.\n' +
-        '• 화면 속 그림이나 사물을 터치하면 설명과 소리가 들립니다.\n' +
-        '• 시련에서는 화면을 만지거나 문질러 소리와 진동이 커지는 곳을 찾고, 두 번 탭해 실행하세요.\n' +
-        '• 오른쪽으로 쓸어 넘기면 다음 장면, 왼쪽으로 쓸어 넘기면 이전 장면으로 이동합니다.\n' +
-        '• 오른쪽 위 메뉴 버튼을 누르면 언제든 안내와 소리 설정을 바꿀 수 있습니다.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 첫 장면으로 시작하세요.',
-  onSwipeNext() { go('p1'); },
-  enter() {
-    speak(
-      '반가워, 사유에 오신 것을 환영합니다. 소리와 진동이 켜졌습니다. ' +
-      '이 게임은 별도의 버튼 없이 화면을 직접 터치하고 좌우로 쓸어 넘기며 진행합니다. ' +
-      '오른쪽으로 쓸어 넘기면 다음 장면으로, 왼쪽으로 쓸어 넘기면 이전 장면으로 이동합니다. ' +
-      '지금 화면을 오른쪽으로 쓸어 넘겨 이야기를 시작해 보세요.'
-    );
-  }
-});
-
-/* ---- 프롤로그 · 현재 ---- */
-SCENES.p1 = () => ({
-  tone: 'present',
-  era: '현재 · 2026년 봄밤 · 박물관 정원',
-  title: '굳어 있던 몸',
-  img: 'garden',
-  voice: ['r_arrive'],
-  text: '당신은 정원 좌대 위에서 턱을 괸 채 백 년을 보낸 청동상입니다. 창 너머 유리장에는 작은 금동상 「사유」가 있습니다. 한 다리를 올리고, 손끝을 뺨에 댈 듯 말 듯 한 채.\n' +
-        '오늘 밤, 수집가 유태양이 정원에 들어옵니다.\n' +
-        '“해가 뜨면 저 상은 내 수장고로 간다. 흠은 전부 갈아 없애고 새것처럼 만들어야지. 흠 있는 건 값이 안 나가거든.”',
-  zones: [
-    { label: '좌대 위의 청동상 (나)', desc: '백 년 동안 굳어 있던 당신의 청동 손가락이 미세하게 떨립니다. 철컥하는 금속음이 울립니다.', sfx: () => { SFX.knock(); HAPTIC.tap(); } },
-    { label: '유리장 속 사유', desc: '달빛 아래 작은 금동반가사유상이 고요히 뺨에 손끝을 대고 있습니다. 맑은 울림이 퍼집니다.', sfx: () => { keySound('chime', 2); HAPTIC.near(2); } },
-    { label: '수집가 유태양', desc: '등불을 든 유태양이 유리장 쪽을 노려보며 차갑게 웃습니다.', sfx: () => { SFX.no(); HAPTIC.warn(); } }
-  ],
-  guide: '화면의 인물과 사물을 터치해 보고, 오른쪽으로 쓸어 넘겨(→) 손가락을 움직이세요.',
-  onSwipeNext() { go('p2'); }
-});
-
-SCENES.p2 = () => ({
-  tone: 'present',
-  era: '현재 · 2026년 봄밤 · 박물관 정원',
-  title: '흙손 영감의 부탁',
-  img: 'elder',
-  voice: ['g_intro'],
-  text: '석등 그림자에서 노인이 나옵니다.\n' +
-        '“놀라지 마라. 나는 흙손이라 불리는 늙은 도굴꾼이다. 저 아이의 흠은 한 시간에서 생긴 게 아니다. 천사백 년 전 가마에서, 백 년 전 흙 속에서, 그리고 아직 오지 않은 시간에서도 생긴다.\n' +
-        '시간의 틈을 건너려면 길잡이가 있어야 한다. 네 몸이 기억하는 소리 하나를 골라 다오.”',
-  zones: [
-    { label: '흙손 영감', desc: '보자기에 싼 청동 그릇을 안은 흰 수염의 노인이 당신을 바라보며 고개를 끄덕입니다.', sfx: () => { SFX.brush(); HAPTIC.tap(); } }
-  ],
-  guide: '오른쪽으로 쓸어 넘겨(→) 내 마음의 소리를 고르세요.',
-  onSwipeNext() { go('k1'); }
-});
-
-/* ---- 몸의 열쇠 1: 소리 고르기 (터치 탐색 + 더블 탭 확정) ---- */
-SCENES.k1 = () => ({
-  tone: 'present',
-  era: '몸의 열쇠 1/3 · 마음의 소리',
-  title: '마음이 놓이는 소리',
-  img: 'reach',
-  text: '세 소리 가운데 하나를 고르세요. 이 소리가 앞으로 모든 시간에서 “가까이 왔다”, “이쪽이 진짜다”를 알려 줍니다. 구역을 한 번 터치하면 소리가 들리고, 두 번 탭하면 선택됩니다.',
-  zones: ['rain', 'heart', 'chime'].map(k => ({
-    label: SOUND_NAME[k],
-    sub: '터치하여 듣기 · 두 번 탭하여 선택',
-    desc: SOUND_NAME[k] + '. 앞으로 모든 시련에서 목표에 가까워질수록 이 소리가 빨라집니다.',
-    sfx: () => { keySound(k, 2); HAPTIC.near(2); },
-    activate: () => {
-      S.keys.sound = k;
-      keySound(k, 3);
-      HAPTIC.ok();
-      speak(SOUND_NAME[k] + j(SOUND_NAME[k], '을', '를') + ' 길잡이 소리로 정했습니다.');
-      setTimeout(() => go('k2'), 700);
-    }
-  })),
-  guide: '소리 영역을 터치해 들어본 뒤, 원하는 소리를 두 번 탭하세요.'
-});
-
-SCENES.k2 = () => ({
-  tone: 'present',
-  era: '몸의 열쇠 2/3 · 손의 온기',
-  title: '손이 기억하는 따뜻한 것',
-  text: '당신의 손이 기억하는 따뜻한 것 하나를 적거나, 기본 기억 「' + DEF.hand + '」 그대로 오른쪽으로 쓸어 넘기세요.',
-  input: { label: '손이 기억하는 따뜻한 것', value: S.keys.hand, placeholder: '예: 할머니 손 (비워 두면 기본 기억 사용)' },
-  guide: '입력 후 오른쪽으로 쓸어 넘기면(→) 다음으로 이동합니다.',
-  onSwipeNext() {
-    const inp = document.getElementById('inp');
-    if (inp) S.keys.hand = inp.value.trim().slice(0, 60);
-    go('k3');
-  }
-});
-
-SCENES.k3 = () => ({
-  tone: 'present',
-  era: '몸의 열쇠 3/3 · 남은 흔적',
-  title: '당신에게 남은 흔적',
-  text: '몸의 흉터나 마음에 남은 일 하나를 적거나, 기본 기억 「' + DEF.scar + '」 그대로 오른쪽으로 쓸어 넘기세요.',
-  input: { label: '나에게 남은 흔적 하나', value: S.keys.scar, placeholder: '예: 손등의 화상 자국' },
-  guide: '입력 후 오른쪽으로 쓸어 넘기면(→) 시간 지도가 열립니다.',
-  onSwipeNext() {
-    const inp = document.getElementById('inp');
-    if (inp) S.keys.scar = inp.value.trim().slice(0, 60);
-    S.keysDone = true;
-    go('map');
-  }
-});
-
-/* ================= 시간 지도 ================= */
-const TR = {
-  kiln:   { era: 0, side: 'past',    name: '먼 과거 · 7세기 가마',          place: '7세기 가마',          mark: '가슴의 화상',   mirror: '옷주름 속 빈 구멍' },
-  dig:    { era: 1, side: 'past',    name: '과거 · 약 백 년 전 산기슭',     place: '백 년 전 산기슭',      mark: '갈라진 손끝',   mirror: '팔 속 쇠못' },
-  fox:    { era: 2, side: 'present', name: '현재 · 2026년 보존과학실',      place: '2026년 보존과학실',    mark: '뺨의 긁힌 자국', mirror: '뺨 아래 수리 자리' },
-  dok:    { era: 3, side: 'future',  name: '미래 · 2126년 잠긴 박물관',     place: '2126년 잠긴 박물관',   mark: '이마의 멍',     mirror: '관의 끌 자국' },
-  strait: { era: 4, side: 'future',  name: '미래 · 2226년 손돌목',          place: '2226년 손돌목',        mark: '흔들린 다리',   mirror: '다리와 받침의 이음' },
-  bell:   { era: 5, side: 'future',  name: '먼 미래 · 3026년 불 꺼진 저장고', place: '3026년 불 꺼진 저장고', mark: '텅 빈 속',      mirror: '목에서 몸통까지 빈 속' }
-};
-const ALL = ['kiln', 'dig', 'fox', 'dok', 'strait', 'bell'];
-const isDone = t => S.done.includes(t);
-const placeOf = at => (at === 'garden' ? '박물관 정원' : TR[at].place);
-
-function complete(t) {
-  if (!isDone(t)) {
-    S.prevOf[t] = S.order.length ? S.order[S.order.length - 1] : null;
-    S.done.push(t);
-    S.order.push(t);
-    save();
-  }
-}
-
-function travel(t) {
-  S.at = t;
-  SFX.cross(1);
-  HAPTIC.ok();
-  go(t + 'Intro');
-}
-
-SCENES.map = () => {
-  const n = S.done.length;
-  const zones = ALL.map(t => ({
-    label: TR[t].name,
-    sub: isDone(t) ? '지나옴 · ' + TR[t].mark : '미완료 · 두 번 탭하여 이동',
-    done: isDone(t),
-    desc: TR[t].name + (isDone(t) ? '. 이미 지나온 시간입니다.' : '. 두 번 탭하면 이 시간으로 건너갑니다.'),
-    sfx: () => {
-      const pan = (TR[t].era - 2.5) / 2.5 * 0.8;
-      keySound(undefined, isDone(t) ? 1 : 2, pan);
-      HAPTIC.tap();
-    },
-    activate: () => travel(t)
-  }));
-
-  if (n === 6) {
-    zones.unshift({
-      label: '유리장 앞 · 마지막 만남 (열림)',
-      sub: '여섯 흔적 모두 수집 · 두 번 탭하여 입장',
-      desc: '여섯 시간을 모두 지나 유리장 열쇠가 열렸습니다. 두 번 탭해 사유를 만나러 갑니다.',
-      sfx: () => { SFX.ok(); HAPTIC.near(3); },
-      activate: () => { S.at = 'garden'; SFX.cross(1); go('offer'); }
-    });
-  }
-
-  return {
-    tone: 'edge',
-    era: '시간 지도 · 지나온 시간 ' + n + '/6',
-    title: n === 6 ? '유리장이 열렸다' : '어느 시간으로 건널까',
-    text: n === 6
-      ? '여섯 시간의 흔적을 모두 모았습니다. 첫 번째 구역인 「유리장 앞 · 마지막 만남」을 두 번 탭하세요.'
-      : '여섯 시간 중 원하는 곳을 손가락으로 만져 보고, 두 번 탭해 건너가세요. 어느 순서로 가든 이야기가 이어집니다.',
-    zones,
-    guide: '시간 구역을 터치해 위치를 확인하고, 두 번 탭해 이동하세요.'
-  };
-};
-
-/* ================= 틈 1 · 발굴 (터치/드래그 탐색 + 더블 탭 발굴) ================= */
-const DIG_N = 7, DIG_AT = [0, 4, 6], DIG_PIECE = ['낮은 관 조각', '뺨 가까이의 손 조각', '반가 자세의 다리 조각'];
-const JUNK = ['기와 조각이 나왔다. 무늬로 이 자리 건물의 시기를 좁힐 수 있다.', '숯 덩이가 나왔다. 연대를 알려 주는 시료다.', '청동 부스러기가 나왔다. 금속을 다룬 흔적이다.'];
-
-function digNearAt(pos) {
-  const left = DIG_AT.filter(x => !S.dig.found.includes(x));
-  if (!left.length) return 0;
-  const d = Math.min(...left.map(x => Math.abs(x - pos)));
-  return d === 0 ? 3 : d === 1 ? 2 : 1;
-}
-const NEAR_WORD = ['', '멀리서 한 번', '가까이서 두 번', '바로 여기서 빠르게'];
-
-SCENES.digIntro = () => ({
-  tone: 'past',
-  era: '과거 · 약 백 년 전 · 산기슭',
-  title: '쌓인 흙 · 발굴',
-  img: 'sand',
-  text: '백 년 전 산기슭 무덤 터입니다. 흙 속에는 사유의 조각 셋이 묻혀 있습니다.\n' +
-        '일곱 자리의 흙 위를 손가락으로 문지르거나 터치해 보세요. 조각에 가까울수록 당신의 ' + SOUND_NAME[S.keys.sound] + j(SOUND_NAME[S.keys.sound], '이', '가') + ' 빠르게 울리고 진동이 커집니다. 바로 여기다 싶을 때 두 번 탭해 흙을 쓸어내세요.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 흙에 손을 대세요.',
-  onSwipeNext() { S.dig = fresh().dig; go('dig'); }
-});
-
-SCENES.dig = () => ({
-  tone: 'past',
-  era: '과거 · 약 백 년 전 · 산기슭 발굴',
-  title: '흙길 탐색 · 찾은 조각 ' + S.dig.found.length + '/3',
-  status: (S.dig.pos + 1) + '번째 자리. 내 소리가 ' + NEAR_WORD[digNearAt(S.dig.pos)] + ' 울린다.',
-  padClass: 'cols-7',
-  zones: Array.from({ length: DIG_N }, (_, idx) => {
-    const foundHere = S.dig.found.includes(idx);
-    return {
-      label: (idx + 1) + '번',
-      sub: foundHere ? '발굴됨' : '흙',
-      done: foundHere,
-      desc: (idx + 1) + '번째 흙 자리. ' + (foundHere ? '이미 조각을 꺼냈습니다.' : '내 소리가 ' + NEAR_WORD[digNearAt(idx)] + ' 울립니다. 두 번 탭하면 흙을 씁니다.'),
-      sfx: () => {
-        S.dig.pos = idx;
-        const pan = (idx - 3) / 3 * 0.85;
-        const lvl = digNearAt(idx);
-        keySound(undefined, lvl, pan);
-        HAPTIC.near(lvl);
-      },
-      activate: () => {
-        S.dig.pos = idx;
-        const pan = (idx - 3) / 3 * 0.85;
-        SFX.brush(pan);
-        S.dig.brushes++;
-        const pieceIdx = DIG_AT.indexOf(idx);
-        if (pieceIdx >= 0 && !S.dig.found.includes(idx)) {
-          S.dig.found.push(idx);
-          SFX.ok();
-          HAPTIC.ok();
-          if (S.dig.found.length === 3) {
-            speak(DIG_PIECE[pieceIdx] + '을 찾았습니다. 조각 셋을 모두 발굴했습니다!');
-            setTimeout(() => go('digDone'), 900);
-            return;
-          }
-          speak(DIG_PIECE[pieceIdx] + j(DIG_PIECE[pieceIdx], '을', '를') + ' 찾았습니다! 남은 조각 ' + (3 - S.dig.found.length) + '개.');
-          draw(false);
-        } else if (pieceIdx >= 0) {
-          speak('이미 조각을 파낸 자리입니다.');
-        } else {
-          HAPTIC.tap();
-          speak(JUNK[S.dig.brushes % 3] + ' 사유의 조각은 아닙니다.');
-        }
-      }
-    };
-  }),
-  guide: '가로 일곱 칸을 손가락으로 만져 소리를 듣고, 조각 자리에서 두 번 탭하세요.'
-});
-
-SCENES.digDone = () => {
-  complete('dig');
-  return {
-    tone: 'past',
-    era: '과거 · 약 백 년 전 · 산기슭',
-    title: '흔적 1 · 갈라진 손끝',
-    img: 'sayu-case',
-    voice: ['s_digdone'],
-    text: '관, 손, 다리 조각 셋을 모두 되찾았습니다. 흙을 쓸던 당신의 손끝이 갈라졌습니다.\n' +
-          '사유: “내 모습을 제대로 봐 줘서 되찾았어. 고마워.”\n' +
-          '사유의 팔 속에도 주조할 때 속틀을 붙잡아 둔 쇠못이 박혀 있습니다. 당신의 갈라진 손끝과 같은 자리입니다.',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_dig'); }
-  };
-};
-
-/* ================= 틈 2 · 감별 (상·하 터치 탐색 + 더블 탭 선택) ================= */
-const FOX = [
-  { piece: '낮은 관 조각', voice: 's_read1', reading: '확대경 판독: 머리 위에 완만한 봉우리 세 개가 나란히 솟아 있고, 가는 끌 자국이 남아 있다.', ask: '이 관은 무엇일까?',
-    truth: '산 세 개 모양의 삼산관, 끌 자국은 사람 손이 남긴 흔적', lure: '구미호: 흠 없는 새 관이야. 끌 자국 같은 건 없어',
-    fact: '둥근 산 세 개 모양이라 삼산관이라 부릅니다.' },
-  { piece: '뺨 가까이의 손 조각', voice: 's_read2', reading: '감마선 판독: 팔 내부에서 금속 막대 같은 심이 관찰된다. 주변 금속과 밀도가 다르다.', ask: '팔 속의 심은 무엇일까?',
-    truth: '주조할 때 속틀이 움직이지 않게 박은 쇠못', lure: '구미호: 속까지 순금이라 흠 하나 없어',
-    fact: '속틀이 움직이지 않게 박아 둔 쇠못입니다.' },
-  { piece: '얼굴', voice: 's_read3', reading: 'XRF 판독: 뺨 아래 한 부분만 합금 비율이 다르게 나온다.', ask: '뺨 아래는 왜 다를까?',
-    truth: '천사백 년 전, 결함을 다시 부어 고친 자리', lure: '구미호: 빛이 비친 것뿐이야. 상처는 없어',
-    fact: '1,400년 전 주조 결함을 다시 부어 수리한 흔적입니다.' }
+const $=id=>document.getElementById(id);
+const app=$('app'), live=$('live'), menu=$('menu');
+let stage=-1, page='start', paint=new Set(), gathered=false, explored=[], chosen=null, focusBack=null;
+let settings={sound:true,voice:false,haptic:true,ambient:false,rhythm:2500};
+try {Object.assign(settings,JSON.parse(localStorage.getItem('cloth-house-settings')||'{}'));}catch(e){}
+let ctx=null, master=null, nodes=new Set(), announceTimer=null, rhythmTimer=null, rhythmStop=null;
+let returning=false, pointerId=null, lastBoundary='', boundaryAt=0;
+const parts=[
+ {id:'roof',name:'지붕',pan:0,description:'위쪽. 두 비탈이 가운데에서 만나는 지붕입니다.'},
+ {id:'left',name:'왼쪽 벽',pan:-.8,description:'왼쪽. 손끝이 세로 경계에 닿았습니다.'},
+ {id:'window',name:'창',pan:.65,description:'오른쪽 가운데. 작은 창틀이 천 너머에 있습니다.'},
+ {id:'door',name:'문',pan:0,description:'가운데 아래. 안쪽으로 이어지는 문입니다.'},
+ {id:'right',name:'오른쪽 벽',pan:.8,description:'오른쪽. 왼쪽 벽과 비슷하지만 다른 울림입니다.'},
+ {id:'floor',name:'바닥',pan:0,description:'아래쪽. 집을 받치는 수평 경계입니다.'}
 ];
-
-SCENES.foxIntro = () => ({
-  tone: 'present',
-  era: '현재 · 2026년 · 박물관 보존과학실',
-  title: '구미호의 속삭임 · 감별',
-  img: 'tae',
-  voice: ['r_fox'],
-  text: '보존과학실에서 구미호가 고운 목소리로 노래하며 진실을 흐립니다.\n' +
-        '화면 위쪽과 아래쪽 두 구역을 손가락으로 만져 보세요. 진짜 판독 결과에서는 당신의 ' + SOUND_NAME[S.keys.sound] + j(SOUND_NAME[S.keys.sound], '이', '가') + ', 구미호의 속삭임에서는 달콤한 방울 소리가 납니다. 내 소리가 나는 쪽을 두 번 탭하세요.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 판독기를 켜세요.',
-  onSwipeNext() { S.fox.round = 0; S.fox.last = ''; S.fox.order = FOX.map(() => Math.random() < .5); go('fox'); }
-});
-
-SCENES.fox = () => {
-  const r = FOX[S.fox.round], flip = S.fox.order[S.fox.round];
-  const truthZone = {
-    label: r.truth,
-    sub: '터치하여 소리 확인 · 두 번 탭하여 선택',
-    desc: r.truth,
-    sfx: () => { keySound(undefined, 2); HAPTIC.near(2); },
-    activate: () => {
-      SFX.ok(); HAPTIC.ok();
-      S.fox.last = r.fact;
-      if (S.fox.round < 2) {
-        S.fox.round++;
-        speak('맞습니다. ' + r.fact + ' 다음 판독으로 넘어갑니다.');
-        draw(true);
-      } else {
-        speak('맞습니다. ' + r.fact + ' 모든 감별을 마쳤습니다.');
-        setTimeout(() => go('foxDone'), 700);
-      }
-    }
-  };
-  const lureZone = {
-    label: r.lure,
-    sub: '터치하여 소리 확인 · 두 번 탭하여 선택',
-    desc: r.lure,
-    sfx: () => { SFX.fox(); HAPTIC.tap(); },
-    activate: () => {
-      S.fox.fell++;
-      SFX.fox(); HAPTIC.warn();
-      speak('구미호의 달콤한 노래에 넘어갔습니다. 내 소리가 울리는 쪽을 다시 찾아보세요.');
-    }
-  };
-  return {
-    tone: 'present',
-    era: '현재 · 보존과학실 판독 ' + (S.fox.round + 1) + '/3',
-    title: r.piece + ' 판독',
-    voice: [r.voice],
-    text: (S.fox.last ? '이전 판독: ' + S.fox.last + '\n' : '') + r.reading + '\n' + r.ask,
-    padClass: 'rows-2',
-    zones: flip ? [lureZone, truthZone] : [truthZone, lureZone],
-    guide: '위·아래 구역을 터치해 소리를 비교하고, 내 소리가 나는 쪽을 두 번 탭하세요.'
-  };
-};
-
-SCENES.foxDone = () => {
-  complete('fox');
-  return {
-    tone: 'present',
-    era: '현재 · 2026년 · 보존과학실',
-    title: '흔적 2 · 뺨의 긁힌 자국',
-    voice: ['s_fact3'],
-    text: '구미호의 노래가 멎고, 당신 뺨에 가는 자국이 남았습니다. 사유의 뺨 아래에도 합금이 다른 수리 자리가 있습니다. 흠을 감추지 않고 고쳐 낸 기록입니다.',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_fox'); }
-  };
-};
-
-/* ================= 틈 3 · 주조 (3단 구역 터치 + 더블 탭) ================= */
-const HEADS = ['손가락 끝까지 쇳물이 덜 찬 자리', '관 가장자리의 가는 갈라짐', '어깨에 맺힌 기포', '옷주름 깊은 곳의 작은 빈 구멍'];
-
-SCENES.kilnIntro = () => ({
-  tone: 'deep-past',
-  era: '먼 과거 · 7세기 전반 · 가마 앞',
-  title: '머리 아홉 달린 대적 · 주조',
-  img: 'pour',
-  voice: ['r_kiln'],
-  text: '천사백 년 전 가마 앞, 쇳물이 식으며 생긴 결함이 대적의 머리처럼 고개를 듭니다.\n' +
-        '칼로 베면 도로 붙고, 재를 뿌리면 잠잠해집니다. 하지만 마지막 네 번째 머리는 무엇으로도 없앨 수 없으니 그대로 두어야 합니다.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 가마 앞으로 가세요.',
-  onSwipeNext() { S.kiln = fresh().kiln; go('kiln'); }
-});
-
-SCENES.kiln = () => ({
-  tone: 'deep-past',
-  era: '먼 과거 · 7세기 전반 · 가마 앞',
-  title: '남은 결함 머리 ' + (HEADS.length - S.kiln.head) + '개',
-  status: '고개를 든 머리: ' + HEADS[S.kiln.head] + '.',
-  padClass: 'rows-3',
-  zones: [
-    {
-      label: '칼로 벤다',
-      sub: '상단 구역 · 두 번 탭하여 실행',
-      desc: '칼로 베기. 결함을 억지로 깎아냅니다.',
-      sfx: () => { HAPTIC.tap(); },
-      activate: () => {
-        SFX.regrow(); S.kiln.cut++; HAPTIC.warn();
-        speak(S.kiln.head === 3 ? '베어도 그대로입니다. 이 마지막 머리는 죽지 않습니다.' : '베었지만 머리가 도로 붙었습니다.');
-      }
-    },
-    {
-      label: '재를 뿌린다',
-      sub: '중단 구역 · 두 번 탭하여 실행',
-      desc: '재 뿌리기. 벤 자리에 재를 앉혀 잠재웁니다.',
-      sfx: () => { if (S.kiln.head < 3) keySound(undefined, 1); HAPTIC.tap(); },
-      activate: () => {
-        if (S.kiln.head === 3) {
-          SFX.no(); HAPTIC.warn();
-          speak('재를 뿌려도 그대로입니다. 마지막 머리는 무엇으로도 없앨 수 없습니다. 그대로 두세요.');
-          return;
-        }
-        SFX.ash(); HAPTIC.ok(); S.kiln.head++;
-        speak('벤 자리에 재가 앉아 다시 붙지 않습니다. 다음 머리: ' + HEADS[S.kiln.head]);
-        draw(false);
-      }
-    },
-    {
-      label: '그대로 둔다',
-      sub: '하단 구역 · 두 번 탭하여 실행',
-      desc: '그대로 두기. 없앨 수 없는 흔적을 받아들입니다.',
-      sfx: () => { if (S.kiln.head === 3) keySound(undefined, 3); HAPTIC.tap(); },
-      activate: () => {
-        if (S.kiln.head < 3) {
-          SFX.no(); HAPTIC.warn();
-          speak('이 머리는 아직 재를 뿌려 잠재울 수 있습니다.');
-          return;
-        }
-        SFX.win(); HAPTIC.ok();
-        speak('마지막 결함을 있는 그대로 받아들였습니다.');
-        setTimeout(() => go('kilnDone'), 700);
-      }
-    }
-  ],
-  guide: '위·중간·아래 구역을 터치해 동작을 확인하고 두 번 탭해 실행하세요.'
-});
-
-SCENES.kilnDone = () => {
-  complete('kiln');
-  return {
-    tone: 'deep-past',
-    era: '먼 과거 · 7세기 전반 · 가마 앞',
-    title: '흔적 3 · 가슴의 화상',
-    img: 'robe',
-    voice: ['s_kilndone'],
-    text: '가마의 열기가 당신 가슴에 화상을 남겼고, 그 마지막 머리는 사유의 옷주름 깊은 곳에 작은 빈 구멍으로 남았습니다.\n' +
-          '사유: “그 흐름을 만들려고 밀랍을 두껍게 입히고 깎아냈어. 그 대가로 결함이 생겼지만… 나는 그 선택이 좋아.”',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_kiln'); }
-  };
-};
-
-/* ================= 틈 4 · 복원 (온기 탐색 + 뚝딱 타이밍 더블 탭) ================= */
-const ZONES = ['머리 위 자리', '뺨 옆 자리', '무릎 아래 자리'];
-const BUSY_MS = 7500, WATCH_MS = 4500;
-let dokBusy = true;
-
-SCENES.dokIntro = () => ({
-  tone: 'future',
-  era: '미래 · 2126년 · 바닷물에 잠긴 박물관',
-  title: '도깨비 방망이 · 복원',
-  text: '폐허의 전시실에서 도깨비가 방망이를 두드리며 흠 없는 복제품을 찍어 냅니다.\n' +
-        '조각 셋을 사유의 제자리에 붙이세요. 화면의 세 부위를 손가락으로 만져 보면, 제자리에서는 당신의 ' + SOUND_NAME[S.keys.sound] + '와 따뜻한 진동이 느껴집니다.\n' +
-        '도깨비의 뚝딱 소리가 들리는 동안 제자리를 두 번 탭해 붙이세요. 소리가 멎으면 도깨비가 이쪽을 봅니다.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 물속 전시실로 들어가세요.',
-  onSwipeNext() { dokBusy = true; S.dok = fresh().dok; go('dok'); }
-});
-
-SCENES.dok = () => ({
-  tone: 'future',
-  era: '미래 · 2126년 · 잠긴 전시실',
-  title: '손에 든 조각: ' + DIG_PIECE[S.dok.piece] + ' (' + (S.dok.piece + 1) + '/3)',
-  status: dokBusy ? '뚝딱뚝딱! 도깨비가 방망이질 중이다. 지금 제자리에 붙여라.' : '조용하다! 도깨비가 이쪽을 본다. 기다려라.',
-  padClass: 'rows-3',
-  zones: ZONES.map((z, i) => ({
-    label: z,
-    sub: '터치하여 온기 확인 · 뚝딱 소리에 두 번 탭',
-    desc: z + '. ' + (i === S.dok.piece ? '따뜻한 기운과 내 소리가 느껴집니다!' : '차갑습니다. 이 조각의 자리가 아닙니다.'),
-    sfx: () => {
-      if (i === S.dok.piece) {
-        keySound(undefined, 3);
-        HAPTIC.near(3);
-      } else {
-        SFX.no();
-        HAPTIC.tap();
-      }
-    },
-    activate: () => {
-      if (!dokBusy) {
-        SFX.bounce(); HAPTIC.warn(); S.dok.bounced++;
-        speak('도깨비 눈에 띄어 조각이 튕겨 나왔습니다! 뚝딱 소리가 다시 날 때까지 기다리세요.');
-        return;
-      }
-      if (i !== S.dok.piece) {
-        SFX.no(); HAPTIC.warn(); S.dok.wrong++;
-        speak('이 자리는 차갑습니다. 따뜻한 내 소리가 나는 부위를 찾으세요.');
-        return;
-      }
-      keySound(undefined, 3); SFX.ok(); HAPTIC.ok();
-      const name = DIG_PIECE[S.dok.piece];
-      S.dok.piece++;
-      if (S.dok.piece === 3) {
-        clearTimers();
-        speak(name + '까지 모두 제자리를 찾았습니다!');
-        setTimeout(() => go('dokDone'), 700);
-        return;
-      }
-      speak('따뜻합니다. ' + name + j(name, '이', '가') + ' 제자리에 붙었습니다. 다음은 ' + DIG_PIECE[S.dok.piece] + '입니다.');
-      draw(false);
-    }
-  })),
-  enter() {
-    const tick = () => { if (dokBusy) SFX.knock(); };
-    tick();
-    timers.push(setInterval(tick, 1200));
-    const cycle = () => {
-      dokBusy = !dokBusy;
-      draw(false);
-      speak(dokBusy ? '뚝딱뚝딱. 도깨비가 다시 방망이질을 시작했습니다.' : '소리가 멎었습니다. 도깨비가 돌아봅니다. 멈추세요!');
-      loopT = setTimeout(cycle, dokBusy ? BUSY_MS : WATCH_MS);
-    };
-    loopT = setTimeout(cycle, BUSY_MS);
-  },
-  guide: '부위를 만져 따뜻한 내 소리를 찾고, 뚝딱 소리가 날 때 두 번 탭하세요.'
-});
-
-SCENES.dokDone = () => {
-  complete('dok');
-  return {
-    tone: 'future',
-    era: '미래 · 2126년 · 잠긴 전시실',
-    title: '흔적 4 · 이마의 멍',
-    text: '튕겨 나온 조각에 맞아 이마에 멍이 들었습니다. 사유의 관에도 방망이로는 찍어 낼 수 없는, 장인의 손길이 지나간 가는 끌 자국이 남아 있습니다.',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_dok'); }
-  };
-};
-
-/* ================= 틈 5 · 물길 건너기 (좌·중·우 노 젓기) ================= */
-const PUSH_WORD = { '-1': '왼쪽 암초 쪽으로', '1': '오른쪽 소용돌이 쪽으로' };
-const POS_WORD = p => p === 0 ? '배는 가운데 바가지 바로 뒤에 있다' : p < 0 ? '배가 왼쪽 암초 쪽으로 치우쳤다' : '배가 오른쪽 소용돌이 쪽으로 치우쳤다';
-function newPush() { S.strait.push = Math.random() < .5 ? -1 : 1; }
-
-SCENES.straitIntro = () => ({
-  tone: 'future',
-  era: '미래 · 2226년 · 손돌목 물길',
-  title: '손돌의 바가지 · 물길 건너기',
-  voice: ['r_strait'],
-  text: '거친 손돌목 물살이 배를 왼쪽 암초나 오른쪽 소용돌이로 밉니다.\n' +
-        '물살 소리가 들리는 귀의 반대쪽 화면(왼쪽 또는 오른쪽)을 두 번 탭해 노를 저어 가운데를 지키세요. 가운데에 오면 양쪽 귀에 똑같이 당신의 소리가 울립니다.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 닻을 올리세요.',
-  onSwipeNext() { Object.assign(S.strait, { narrow: 0, step: 0, p: 0 }); newPush(); go('strait'); }
-});
-
-function rowBoat(r) {
-  const st = S.strait;
-  st.p = st.p + st.push + r;
-  if (st.p <= -2 || st.p >= 2) {
-    st.hits++;
-    if (st.p < 0) SFX.rock(); else SFX.whirl();
-    HAPTIC.warn();
-    const msg = st.p < 0 ? '왼쪽 암초에 긁혔습니다! 물목 처음으로 밀려났습니다.' : '오른쪽 소용돌이에 휘말렸습니다! 물목 처음으로 끌려갔습니다.';
-    st.p = 0; st.step = 0; newPush();
-    draw(false);
-    setTimeout(() => SFX.current(st.push), 800);
-    speak(msg + ' 다시 시작합니다. 이번 물살은 ' + PUSH_WORD[st.push] + ' 밉니다.');
-    return;
-  }
-  st.step++;
-  let pre = '';
-  if (st.step >= 3) {
-    st.step = 0; st.narrow++;
-    if (st.narrow >= 3) {
-      SFX.win(); HAPTIC.ok();
-      speak('세 물목을 모두 무사히 빠져나왔습니다!');
-      setTimeout(() => go('straitDone'), 700);
-      return;
-    }
-    SFX.ok(); HAPTIC.ok();
-    pre = '물목 하나를 지났습니다. 다음 물목 ' + (st.narrow + 1) + '단계. ';
-  } else {
-    HAPTIC.tap();
-  }
-  newPush();
-  draw(false);
-  if (st.p === 0) keySound(undefined, 2, 0);
-  setTimeout(() => SFX.current(st.push), st.p === 0 ? 600 : 120);
-  speak(pre + POS_WORD(st.p) + '. 이번 물살은 ' + PUSH_WORD[st.push] + ' 밉니다.');
+const houses=[
+ {name:'바깥 집',bell:'낮고 긴 종 한 번',freq:196,count:1,tail:1.3,
+ story:'천 너머에서 집의 윤곽이 기다립니다. 익숙한 지붕과 창을 찾아 손을 움직입니다. 칠한 자리는 또렷해지지만 검은 자국도 함께 번집니다. 집을 찾을수록 집을 덮고 있다는 사실을 알아차립니다.',
+ thought:'내가 드러낸 것은 집일까요, 집을 가리는 천일까요?'},
+ {name:'한옥',bell:'조금 높은 종 두 번',freq:330,count:2,tail:.8,
+ story:'첫 집 안으로 들어왔는데, 또 지붕과 문이 나타납니다. 종은 두 번 울립니다. 기계의 차분한 안내는 길을 알려 주지만, 이미 지나온 집을 다시 찾는 듯한 느낌도 남깁니다.',
+ thought:'같은 경계를 다시 만났습니다. 반복은 편안했나요, 낯설었나요?'},
+ {name:'나의 집',bell:'높고 맑은 종 세 번',freq:659,count:3,tail:.45,
+ story:'세 번째 집은 나의 집이라고 불립니다. 익숙한 이름인데 문을 여는 감각은 낯섭니다. 가장 안쪽에서 천이 실이 되고, 실은 손의 선택에 따라 모였다 흩어집니다. 길을 정하는 기계의 리듬을 따를 수도, 멈출 수도 있습니다.',
+ thought:'집이라는 이름은 무엇을 익숙하게 만들고, 무엇을 낯설게 남길까요?'}
+];
+const sayings=[
+ {han:'家',sound:'집 가',text:'집은 주소보다 먼저 기억의 소리로 돌아옵니다.'},
+ {han:'門',sound:'문 문',text:'문을 지나온 뒤에도 문턱의 감각은 손에 남습니다.'},
+ {han:'室',sound:'집 실',text:'작은 방 안에서도 또 하나의 집을 찾을 수 있습니다.'},
+ {han:'歸',sound:'돌아갈 귀',text:'돌아온 곳이 낯설 때, 돌아온 자신도 새로 보입니다.'},
+ {han:'安',sound:'편안할 안',text:'편안함은 계속 머무는 일뿐 아니라 멈출 수 있는 선택입니다.'},
+ {han:'居',sound:'살 거',text:'머문 시간은 지붕보다 오래 집을 기억합니다.'},
+ {han:'心',sound:'마음 심',text:'보이지 않는 벽에도 마음이 기억하는 경계가 있습니다.'},
+ {han:'和',sound:'화할 화',text:'서로 다른 리듬이 하나가 되지 않아도 함께 있을 수 있습니다.'},
+ {han:'憶',sound:'생각할 억',text:'가려진 윤곽은 사라진 것이 아니라 다시 찾을 자리가 됩니다.'},
+ {han:'間',sound:'사이 간',text:'집과 집 사이의 틈에서 잠시 손을 쉬어도 좋습니다.'}
+];
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveSettings(){try{localStorage.setItem('cloth-house-settings',JSON.stringify(settings));}catch(e){}}
+function unlock(){
+ try {
+  if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);}
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ }catch(e){}
 }
-
-SCENES.strait = () => ({
-  tone: 'future',
-  era: '미래 · 2226년 · 손돌목',
-  title: '물목 ' + (S.strait.narrow + 1) + '/3 · 물살 ' + (S.strait.step + 1) + '/3',
-  status: POS_WORD(S.strait.p) + '. 이번 물살은 ' + PUSH_WORD[S.strait.push] + ' 민다.',
-  padClass: 'cols-3',
-  zones: [
-    { label: '왼쪽으로 젓기', sub: '화면 왼쪽 · 두 번 탭', desc: '왼쪽으로 노를 젓습니다.', sfx: () => HAPTIC.tap(), activate: () => rowBoat(-1) },
-    { label: '그대로 두기', sub: '화면 가운데 · 두 번 탭', desc: '노를 젓지 않고 물살에 맡깁니다.', sfx: () => HAPTIC.tap(), activate: () => rowBoat(0) },
-    { label: '오른쪽으로 젓기', sub: '화면 오른쪽 · 두 번 탭', desc: '오른쪽으로 노를 젓습니다.', sfx: () => HAPTIC.tap(), activate: () => rowBoat(1) }
-  ],
-  enter() { SFX.current(S.strait.push); },
-  guide: '물살이 미는 반대쪽(좌·중·우)을 두 번 탭해 노를 저으세요.'
-});
-
-SCENES.straitDone = () => {
-  complete('strait');
-  return {
-    tone: 'future',
-    era: '미래 · 2226년 · 손돌목',
-    title: '흔적 5 · 흔들린 다리',
-    voice: ['g_straitdone', 's_straitdone'],
-    text: '물목 셋을 빠져나왔습니다. 사유 역시 한 다리를 올리고 내린 다리 하나로 받침을 딛은 채 균형을 지킵니다.\n' +
-          '사유: “팔꿈치와 올린 무릎, 내려딛은 발. 좌우가 같지 않아도 균형은 만들어지는 거야.”',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_strait'); }
-  };
+function tone(freq,dur=.2,pan=0,delay=0,volume=.15){
+ if(!settings.sound)return;unlock();if(!ctx||!master)return;
+ const o=ctx.createOscillator(),g=ctx.createGain();let p=null;
+ const t=ctx.currentTime+delay;o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(volume,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);
+ if(ctx.createStereoPanner){p=ctx.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(master);}else g.connect(master);
+ nodes.add(o);o.onended=()=>{nodes.delete(o);o.disconnect();g.disconnect();p?.disconnect();};o.start(t);o.stop(t+dur+.02);
+}
+function cancelAudio(){for(const o of nodes){try{o.stop();}catch(e){}}nodes.clear();}
+function haptic(pattern){try{if(settings.haptic&&navigator.vibrate)navigator.vibrate(pattern);}catch(e){}}
+function announce(text){
+ clearTimeout(announceTimer);live.textContent='';
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ announceTimer=setTimeout(()=>{
+  if(settings.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.95;window.speechSynthesis.speak(u);}
+  else live.textContent=text;
+ },80);
+}
+function stopNarration(){clearTimeout(announceTimer);window.speechSynthesis?.cancel();live.textContent='';}
+function bell(){const h=houses[stage];if(!h)return;for(let i=0;i<h.count;i++)tone(h.freq,h.tail,0,i*.4,.16);haptic(Array.from({length:h.count*2-1},(_,i)=>i%2?110:40));}
+function stopRhythm(){clearInterval(rhythmTimer);clearTimeout(rhythmStop);rhythmTimer=null;rhythmStop=null;try{navigator.vibrate?.(0);}catch(e){}}
+function startRhythm(){
+ stopRhythm();if(!settings.ambient||!gathered)return;
+ const pulse=()=>haptic([25,60,25]);pulse();rhythmTimer=setInterval(pulse,settings.rhythm);
+ rhythmStop=setTimeout(()=>{stopRhythm();if(gathered)announce('선택적 진동 리듬이 종료되었습니다. 실을 계속 모아 두거나 언제든 풀 수 있습니다.');},20000);
+}
+function cleanup(){stopRhythm();cancelAudio();stopNarration();pointerId=null;}
+function description(){
+ if(page==='house')return houses[stage].name+'. '+houses[stage].bell+'. '+houses[stage].story+' 찾은 경계 '+paint.size+'개, 전체 6개.';
+ if(page==='threads')return '실의 방. 실을 모으면 흩어진 실이 가운데 모입니다. 풀기를 선택하면 흩어집니다. 길게 누르거나 숨을 참을 필요가 없습니다.';
+ if(page==='ending')return '마지막 글귀. '+chosen.sound+'. '+chosen.text+' 이 문장은 이번 경험에서 무작위로 선택한 창작 문장입니다.';
+ if(page==='threshold')return '안쪽으로 가기 전. '+houses[stage].thought;
+ return '천의 집. 손끝으로 경계를 찾고 집 안의 집으로 들어가는 작품입니다. 화면 읽기 프로그램의 기본 탐색과 두 번 탭 또는 Tab과 Enter로 모든 단계를 진행합니다.';
+}
+function focusTitle(){const title=$('title');if(title)title.focus();window.scrollTo(0,0);}
+function svg(){
+ const black=paint.size/6, color=1-paint.size/8;
+ return `<svg viewBox="0 0 600 380" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="houseColor"><stop stop-color="#f7bd77"/><stop offset=".5" stop-color="#69e4c6"/><stop offset="1" stop-color="#bca5ff"/></linearGradient></defs>
+ <rect width="600" height="380" fill="#74788a" class="cloth" opacity="${color}"/>
+ <g fill="none" stroke="url(#houseColor)" stroke-width="8" class="reveal" opacity="${.2+black*.8}">
+ <path d="M100 150 L300 40 L500 150 M140 130 L140 320 L460 320 L460 130"/>
+ <path d="M270 320 L270 210 L330 210 L330 320 M370 170 L425 170 L425 225 L370 225 Z"/>
+ ${stage===1?'<path d="M90 155 Q300 110 510 155 M110 175 Q300 130 490 175"/>':''}
+ <path d="M255 145 L300 120 L345 145 L345 195 L255 195 Z" opacity=".5"/></g>
+ <rect width="600" height="380" fill="black" opacity="${black*.75}"/>
+ <text x="300" y="363" text-anchor="middle" fill="white" font-size="22">${esc(houses[stage].name)} · ${paint.size}/6</text></svg>`;
+}
+function render(say=true){
+ cleanup();$('menuOpen').hidden=page==='start';
+ if(page==='start'){
+  app.innerHTML='<div class="start"><button id="start" aria-label="소리 켜고 시작. 화면 읽기 프로그램용 안내가 기본 제공됩니다.">소리 켜고 시작</button></div>';
+  $('start').onclick=()=>{settings.sound=true;$('sound').checked=true;unlock();stage=0;page='intro';render();};return;
+ }
+ if(page==='intro'){
+ app.innerHTML=`<h1 id="title" tabindex="-1">천의 집 — 손끝으로 돌아오는 집</h1>
+ <p class="panel">천을 더듬어 집의 경계를 찾습니다. 칠할수록 윤곽은 드러나지만 검은 자국도 함께 번집니다.
+ 안쪽에는 또 하나의 집이 기다립니다.
+ 이 작품에는 정답이나 시간 제한이 없습니다. 숨을 참지 않아도 됩니다.</p>
+ <p>화면 읽기 프로그램은 기본 탐색 후 두 번 탭하세요. 자체 음성이 필요하면 메뉴에서 켜세요. 두 음성이 겹치지 않도록 기본값은 화면 읽기 안내입니다.</p>
+ <button id="enter" class="next">바깥 집의 천을 더듬기</button>`;
+ $('enter').onclick=()=>{page='house';paint.clear();render();bell();};
+ }else if(page==='house'){
+ app.innerHTML=`<h1 id="title" tabindex="-1">${stage+1}번째 집 · ${esc(houses[stage].name)}</h1>
+ <p class="panel">${esc(houses[stage].story)}</p>
+ <div class="world" id="world">${svg()}</div>
+ <p class="status" id="progress">찾은 경계 ${paint.size}개 / 전체 6개. ${paint.size===6?'천이 어두워졌지만 다음 집으로 가는 문이 열렸습니다.':'영역을 하나씩 탐색하세요.'}</p>
+ <div class="grid">${parts.map(p=>`<button data-part="${p.id}" aria-pressed="${paint.has(p.id)}" aria-label="${esc(p.name+'。'+p.description+(paint.has(p.id)?' 이미 칠했습니다.':' 활성화하면 이 경계를 칠합니다.'))}">${esc(p.name)}<small>${paint.has(p.id)?'탐색 완료':'천 너머의 경계 찾기'}</small></button>`).join('')}</div>
+ <button id="bell" class="next">현재 집의 종소리 다시 듣기</button>
+ <button id="next" class="next" ${paint.size===6?'':'disabled'}>${stage===2?'실의 방으로':'안쪽 집의 문 열기'}</button>`;
+ app.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>paintPart(b.dataset.part));
+ $('bell').onclick=()=>{bell();announce(houses[stage].name+'. '+houses[stage].bell);};
+ $('next').onclick=()=>{page='threshold';render();};
+ bindDrawing();
+ }else if(page==='threshold'){
+ app.innerHTML=`<h1 id="title" tabindex="-1">드러내면서 가린 집</h1>
+ <p class="panel">${esc(houses[stage].thought)}
+ 천은 어두워졌지만 손끝에 남은 경계는 사라지지 않았습니다.
+ ${stage<2?'같은 집을 다시 만나는 듯한 다음 집으로 들어갑니다.':'가장 안쪽의 실은 모으고 풀 수 있습니다. 기계가 제안하는 리듬을 따라야 할 의무는 없습니다.'}</p>
+ <button id="continue" class="next">${stage<2?'다음 집으로 들어가기':'실의 방으로 들어가기'}</button>`;
+ $('continue').onclick=()=>{if(stage<2){stage++;paint.clear();page='house';render();bell();}else{page='threads';render();}};
+ }else if(page==='threads'){
+ app.innerHTML=`<h1 id="title" tabindex="-1">모였다 흩어지는 실</h1>
+ <p class="panel">손에 닿던 벽은 실이 되어 가운데로 모입니다. 모인 실을 잠시 유지할 수 있고, 언제든 풀 수 있습니다.
+ 편안함과 통제의 경계에서, 이번에는 당신이 멈추는 순간을 선택합니다.</p>
+ <div id="ribbon" class="ribbon" aria-hidden="true">${Array.from({length:9},(_,i)=>`<span style="--pull:${(4-i)*25}px"></span>`).join('')}</div>
+ <p id="threadStatus" class="status">실이 흩어져 있습니다.</p>
+ <div class="grid"><button id="gather" aria-pressed="false">실 모으기</button><button id="release">실 풀기</button></div>
+ <button id="hold">선택적 길게 누르기 — 누르면 모이고 떼면 풀립니다</button>
+ <p>화면 읽기 프로그램에서는 위의 ‘실 모으기’와 ‘실 풀기’를 사용하세요. 길게 누르기와 호흡 동작은 필수가 아닙니다.</p>
+ <button id="finish" class="next">우연의 글귀 만나기</button>`;
+ gathered=false;$('gather').onclick=gather;$('release').onclick=release;
+ const h=$('hold');
+ h.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();pointerId=e.pointerId;h.setPointerCapture(e.pointerId);gather();};
+ h.onpointerup=e=>{if(pointerId===e.pointerId){pointerId=null;release();}};
+ h.onpointercancel=()=>{pointerId=null;release();};
+ h.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)gather();}};
+ h.onkeyup=e=>{if(e.code==='Space'){e.preventDefault();release();}};
+ $('finish').onclick=()=>{choose();page='ending';render();tone(523,.7);};
+ }else if(page==='ending'){
+ app.innerHTML=`<h1 id="title" tabindex="-1">우연히 도착한 한 줄</h1>
+ <p class="panel"><span lang="zh">${esc(chosen.han)}</span> · ${esc(chosen.sound)}
+ ${esc(chosen.text)}</p>
+ <p>한자 주제어의 음과 창작 문장을 함께 안내합니다. 이 문장은 열 개 가운데 이번에 무작위로 선택되었습니다. 선택되었다고 해서 당신의 운명이나 성격을 판정하는 것은 아닙니다.</p>
+ <p class="panel">덮으면서 드러낸 집, 반복해서 찾은 경계, 모았다 풀어 준 실이 하나의 경험으로 남습니다.
+ 익숙한 집을 낯설게 만나는 동안, 멈추거나 다른 길을 선택할 수 있었습니다.</p>
+ <button id="readEnding" class="next">한자의 음과 문장 다시 듣기</button>
+ <button id="again" class="next">처음부터 다시 경험하기</button>`;
+ $('readEnding').onclick=()=>announce(description());$('again').onclick=reset;
+ }
+ if(say){focusTitle();announce(description());}
+}
+function paintPart(id){
+ const p=parts.find(x=>x.id===id);if(!p||page!=='house')return;
+ const was=paint.has(id);paint.add(id);
+ tone(id==='door'?330:id==='window'?660:440,.18,p.pan);haptic(25);
+ const b=app.querySelector('[data-part="'+id+'"]');if(b){b.setAttribute('aria-pressed','true');b.setAttribute('aria-label',p.name+'。'+p.description+' 탐색 완료.');b.querySelector('small').textContent='탐색 완료';}
+ $('world').innerHTML=svg();
+ $('progress').textContent='찾은 경계 '+paint.size+'개 / 전체 6개. '+(paint.size===6?'천이 어두워졌지만 다음 집으로 가는 문이 열렸습니다.':'');
+ $('next').disabled=paint.size!==6;
+ if(!was)announce(p.name+'. '+p.description+' 칠한 자리가 드러나고 천은 조금 더 어두워졌습니다. '+paint.size+'개를 찾았습니다.'+(paint.size===6?' 다음 단계 버튼을 사용할 수 있습니다.':''));
+ else announce(p.name+'. '+p.description+' 이미 찾은 경계입니다.');
+}
+function bindDrawing(){
+ const world=$('world');
+ const locate=e=>{
+  if(page!=='house')return;const r=world.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  let id=y<.36?'roof':y>.8?'floor':x<.3?'left':x>.74?'right':x>.58&&y<.65?'window':'door';
+  if(id!==lastBoundary&&performance.now()-boundaryAt>180){lastBoundary=id;boundaryAt=performance.now();paintPart(id);}
+ };
+ world.onpointerdown=e=>{if(e.isPrimary&&e.button===0){pointerId=e.pointerId;lastBoundary='';world.setPointerCapture(e.pointerId);locate(e);}};
+ world.onpointermove=e=>{if(e.pointerId===pointerId)locate(e);};
+ world.onpointerup=()=>pointerId=null;world.onpointercancel=()=>pointerId=null;
+}
+function gather(){
+ if(page!=='threads'||gathered)return;gathered=true;$('ribbon').classList.add('gather');$('gather').setAttribute('aria-pressed','true');
+ $('threadStatus').textContent='실이 가운데 모여 머물고 있습니다. 원하는 순간 풀 수 있습니다.';
+ tone(220,.7,-.5);tone(330,.7,.5);haptic([25,70,25]);startRhythm();announce('실이 가운데 모였습니다. 지금 풀거나, 원하는 만큼 머물 수 있습니다. 숨은 편하게 쉬세요.');
+}
+function release(){
+ if(page!=='threads')return;stopRhythm();const was=gathered;gathered=false;$('ribbon').classList.remove('gather');$('gather').setAttribute('aria-pressed','false');
+ $('threadStatus').textContent='실이 사방으로 흩어졌습니다. 모으기를 다시 선택할 수 있습니다.';
+ if(was){tone(440,.4,-.7);tone(660,.4,.7);haptic(30);}
+ announce('실이 흩어졌습니다. 당신이 멈추는 순간을 선택했습니다.');
+}
+function choose(){
+ if(chosen)return;
+ let index;
+ if(window.crypto?.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);index=a[0]%sayings.length;}
+ else index=Math.floor(Math.random()*sayings.length);
+ chosen=sayings[index];
+}
+function nextByMenu(){
+ if(page==='intro'){page='house';render();bell();}
+ else if(page==='house'){page='threshold';render();}
+ else if(page==='threshold'){if(stage<2){stage++;paint.clear();page='house';render();bell();}else{page='threads';render();}}
+ else if(page==='threads'){choose();page='ending';render();}
+ else announce('마지막 장면입니다.');
+}
+function previous(){
+ if(page==='house'&&stage>0){stage--;paint.clear();page='house';render();bell();}
+ else if(page==='threshold'){page='house';render();}
+ else if(page==='threads'){page='house';stage=2;paint=new Set(parts.map(p=>p.id));render();}
+ else if(page==='ending'){page='threads';render();}
+ else{page='intro';render();}
+}
+function reset(){cleanup();stage=-1;page='start';paint.clear();gathered=false;chosen=null;render(false);$('start').focus();}
+$('menuOpen').onclick=()=>{
+ focusBack=document.activeElement;cleanup();
+ if(page==='threads'&&gathered){gathered=false;$('ribbon')?.classList.remove('gather');$('gather')?.setAttribute('aria-pressed','false');$('threadStatus').textContent='메뉴를 열어 실과 진동을 멈췄습니다. 모으기를 다시 선택하세요.';}
+ menu.showModal();$('closeMenu').focus();
 };
-
-/* ================= 틈 6 · 종소리 찾기 (좌·중·우 공간 음향 탐색) ================= */
-const BELL_DESC = ['낮고 길게, 맑게 운다.', '높고 짧게, 맑게 운다.', '두 소리가 엇갈리며 떨린다. 갈라진 소리다.'];
-const BELL_NAME = ['첫째 종 (왼쪽)', '둘째 종 (가운데)', '셋째 종 (오른쪽)'];
-
-SCENES.bellIntro = () => ({
-  tone: 'deep-future',
-  era: '먼 미래 · 3026년 · 불 꺼진 저장고',
-  title: '바리데기의 생명수 · 종소리 찾기',
-  img: 'rings',
-  voice: ['r_bell', 'g_bell'],
-  text: '빛이 끊긴 3026년의 어두운 저장고입니다. 바리데기가 속삭입니다. “청동 종 셋 가운데 하나에 생명수와 유리장 열쇠가 있어. 버려진 것 안에 물이 있어.”\n' +
-        '화면 왼쪽, 가운데, 오른쪽을 터치해 세 종의 소리를 모두 들어 본 뒤, 갈라진 소리가 나는 종을 두 번 탭해 여세요.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 어둠 속으로 손을 뻗으세요.',
-  onSwipeNext() { S.bell.heard = []; go('bell'); }
-});
-
-SCENES.bell = () => {
-  const allHeard = S.bell.heard.length === 3;
-  return {
-    tone: 'deep-future',
-    era: '먼 미래 · 3026년 · 불 꺼진 저장고',
-    title: allHeard ? '어느 종 안에 손을 넣을까?' : '종 셋을 두드려 듣기 (' + S.bell.heard.length + '/3)',
-    status: allHeard ? '세 종을 모두 들었습니다. “버려진 것(갈라진 소리) 안에 물이 있어.” 해당 종을 두 번 탭하세요.' : '왼쪽, 가운데, 오른쪽 종을 터치해 소리를 들어 보세요.',
-    padClass: 'cols-3',
-    zones: BELL_NAME.map((n, i) => {
-      const pan = (i - 1) * 0.85;
-      return {
-        label: n,
-        sub: S.bell.heard.includes(i) ? '소리 확인됨 · 두 번 탭하여 열기' : '터치하여 종소리 듣기',
-        done: S.bell.heard.includes(i),
-        desc: n + '. ' + BELL_DESC[i],
-        sfx: () => {
-          SFX.bell(i, pan);
-          HAPTIC.near(i === 2 ? 3 : 1);
-          if (!S.bell.heard.includes(i)) {
-            S.bell.heard.push(i);
-            draw(false);
-          }
-        },
-        activate: () => {
-          if (S.bell.heard.length < 3) {
-            SFX.bell(i, pan);
-            if (!S.bell.heard.includes(i)) S.bell.heard.push(i);
-            draw(false);
-            speak(n + ': ' + BELL_DESC[i] + ' 먼저 세 종의 소리를 모두 들어 보세요.');
-            return;
-          }
-          if (i !== 2) {
-            SFX.no(); HAPTIC.warn(); S.bell.wrong++;
-            speak('맑기만 한 종은 비어 있습니다. 두 소리가 엇갈리며 떨리는 갈라진 종을 두 번 탭하세요.');
-            return;
-          }
-          keySound(undefined, 3, pan); SFX.win(); HAPTIC.ok();
-          speak('갈라진 종 안에서 따뜻한 생명수와 유리장 열쇠를 찾았습니다!');
-          setTimeout(() => go('bellDone'), 800);
-        }
-      };
-    }),
-    guide: '세 종을 터치해 소리를 모두 듣고, 갈라진 소리가 나는 종을 두 번 탭하세요.'
-  };
-};
-
-SCENES.bellDone = () => {
-  complete('bell');
-  return {
-    tone: 'deep-future',
-    era: '먼 미래 · 3026년 · 불 꺼진 저장고',
-    title: '흔적 6 · 텅 빈 속',
-    img: 'palm-rings',
-    voice: ['s_belldone'],
-    text: '갈라진 종 안에서 ' + q(K('hand')) + '처럼 따뜻한 생명수와 유리장 열쇠를 찾았습니다.\n' +
-          '사유도 속틀을 빼내어 목에서 몸통까지 속이 비어 있습니다.\n' +
-          '사유: “보지 않고도 내 속을 찾아냈구나. 흠까지 알아봐 줘서 고마워.”',
-    guide: '오른쪽으로 쓸어 넘겨(→) 이 시간의 물음을 들으세요.',
-    onSwipeNext() { go('q_bell'); }
-  };
-};
-
-/* ================= 시간의 물음 ================= */
-const Q_TEXT = {
-  dig: '당신이 오래 묻어 두었다가 다시 꺼내 본 소중한 기억이 있나요?',
-  fox: '누군가 “흠이 안 보여”라고 달랠 때, 당신이 정말 듣고 싶었던 말은 무엇인가요?',
-  kiln: '무언가를 만들다 실패하거나 흠이 남았을 때, 그 흔적이 가르쳐 준 것은 무엇인가요?',
-  dok: '똑같이 찍어 낸 복제품과 당신을 가르는 가장 나다운 흔적은 무엇인가요?',
-  strait: '양쪽에서 거세게 당길 때, 당신을 가운데에 붙잡아 주는 것은 무엇인가요?',
-  bell: '천 년 뒤 어둠 속에서 사유를 처음 만날 누군가에게 전해 주고 싶은 말은 무엇인가요?'
-};
-
-ALL.forEach(t => {
-  SCENES['q_' + t] = () => ({
-    tone: TR[t].era === 0 ? 'deep-past' : TR[t].era === 5 ? 'deep-future' : TR[t].side,
-    era: TR[t].name + ' · 이 시간의 물음',
-    title: TR[t].place + '의 물음',
-    text: Q_TEXT[t] + '\n짧게 적어도 되고, 비워 둔 채 오른쪽으로 쓸어 넘겨 시간 지도로 돌아가도 됩니다.',
-    input: { label: '나의 답 (선택 사항)', value: t === 'bell' ? S.keys.future : (S.answers[t] || ''), placeholder: '마음속 답을 적어 보세요' },
-    guide: '오른쪽으로 쓸어 넘기면(→) 시간 지도로 돌아갑니다.',
-    onSwipeNext() {
-      const inp = document.getElementById('inp');
-      if (inp) {
-        const v = inp.value.trim().slice(0, 60);
-        if (t === 'bell') S.keys.future = v; else S.answers[t] = v;
-      }
-      go('map');
-    }
-  });
-});
-
-/* ================= 마지막 제안 및 만남 ================= */
-SCENES.offer = () => ({
-  tone: 'edge',
-  era: '시간의 가장자리 · 모든 시간이 겹치는 곳',
-  title: '유태양의 마지막 제안',
-  img: 'tae',
-  voice: ['r_offer'],
-  text: '여섯 얼굴이 하나로 겹치며 유태양이 말합니다.\n' +
-        '“열쇠를 넘겨. 대신 네 상처와 ' + q(K('scar')) + '까지 전부 지워 주지. 흠 없는 몸으로 저 상 곁에 있어.”\n' +
-        '아래 두 구역을 만져 보고 선택하세요.',
-  padClass: 'rows-2',
-  zones: [
-    {
-      label: '상처를 지운다 (유태양의 제안)',
-      sub: '두 번 탭하여 선택',
-      desc: '유태양의 제안대로 모든 상처와 흔적을 지웁니다.',
-      sfx: () => { SFX.fox(); HAPTIC.warn(); },
-      activate: () => { S.offer.erasedOnce = true; go('erased'); }
-    },
-    {
-      label: '흔적을 안고 이대로 간다',
-      sub: '두 번 탭하여 선택',
-      desc: '지나온 시간의 흔적을 그대로 안고 사유에게 다가갑니다.',
-      sfx: () => { keySound(undefined, 3); HAPTIC.near(3); },
-      activate: () => { SFX.cross(1); go('meetIntro'); }
-    }
-  ],
-  guide: '원하는 선택지를 터치해 확인한 뒤 두 번 탭하세요.'
-});
-
-SCENES.erased = () => ({
-  tone: 'edge',
-  era: '시간의 가장자리',
-  title: '매끈해진 몸',
-  img: 'museum',
-  voice: ['r_erased'],
-  text: '상처가 사라져 매끈해졌습니다. 하지만 같은 자리의 흔적이 없으니 사유는 당신을 알아보지 못합니다.\n' +
-        '흙손 영감: “아직 늦지 않았다. 돌아가거라.”',
-  guide: '왼쪽이나 오른쪽으로 쓸어 넘겨 제안 앞으로 돌아가세요.',
-  onSwipeNext() { go('offer'); }
-});
-
-SCENES.meetIntro = () => ({
-  tone: 'present',
-  era: '현재 · 2026년 · 해 뜨기 직전 · 유리장 앞',
-  title: '사유가 당신을 본다',
-  img: 'sayu-hands',
-  voice: ['s_meet'],
-  text: '유리장이 열리고 사유가 손을 내밉니다.\n' +
-        '다음 화면에서는 아래에서 위로 천천히 다가가거나 한 뼘씩 다가가며, 손끝이 닿기 직전(1뼘 거리)에서 멈춰야 합니다. 누르면 괴로움이 되고, 떼면 무관심이 됩니다.',
-  guide: '오른쪽으로 쓸어 넘겨(→) 손을 내미세요.',
-  onSwipeNext() { S.meet.d = 3; go('meet'); }
-});
-
-SCENES.meet = () => ({
-  tone: 'present',
-  era: '현재 · 해 뜨기 직전 · 유리장 앞',
-  title: '두 손 사이 ' + S.meet.d + '뼘',
-  img: 'touch-gap',
-  status: S.meet.d === 1
-    ? '닿을 듯 말 듯 1뼘 거리! ' + q(K('hand')) + '처럼 따뜻한 기운이 손끝에 머문다. 지금 멈춰라!'
-    : S.meet.d === 2 ? '조금 가까워졌다(2뼘). 희미한 온기가 느껴진다.' : '아직 멀다(3뼘). 한 뼘 더 다가가야 한다.',
-  padClass: 'rows-2',
-  zones: [
-    {
-      label: '한 뼘 다가간다',
-      sub: '상단 구역 · 두 번 탭하여 한 뼘 접근',
-      desc: '사유의 손끝을 향해 한 뼘 더 다가갑니다.',
-      sfx: () => { HAPTIC.tap(); },
-      activate: () => {
-        S.meet.d--;
-        if (S.meet.d <= 0) {
-          SFX.touch(); S.meet.touched++; S.meet.d = 2; HAPTIC.warn();
-          speak('닿았습니다! 손이 움찔 물러납니다. 누르면 괴로움이 됩니다. 다시 두 뼘 거리입니다.');
-          draw(false);
-          return;
-        }
-        SFX.warm(S.meet.d);
-        if (S.meet.d === 1) { keySound(undefined, 3); HAPTIC.near(3); }
-        else { HAPTIC.near(1); }
-        draw(false);
-        speak(S.meet.d + '뼘. ' + (S.meet.d === 1 ? '닿을 듯 말 듯 따뜻한 기운이 손끝에 머뭅니다! 이제 아래 구역을 두 번 탭해 멈추세요.' : '희미한 온기가 느껴집니다.'));
-      }
-    },
-    {
-      label: '여기서 멈춘다 (닿을 듯 말 듯)',
-      sub: '하단 구역 · 1뼘 거리일 때 두 번 탭',
-      desc: '현재 거리에서 손을 멈추고 여백을 지킵니다.',
-      sfx: () => { if (S.meet.d === 1) keySound(undefined, 3); HAPTIC.tap(); },
-      activate: () => {
-        if (S.meet.d > 1) {
-          SFX.no(); HAPTIC.warn();
-          speak('아직 ' + S.meet.d + '뼘 거리로 멉니다. 떼면 무관심이 됩니다. 위 구역을 두 번 탭해 조금 더 다가가세요.');
-          return;
-        }
-        SFX.win(); HAPTIC.ok();
-        speak('닿을 듯 말 듯 한 뼘의 틈에서 멈췄습니다!');
-        setTimeout(() => go('meetDone'), 700);
-      }
-    }
-  ],
-  guide: '위 구역을 두 번 탭해 1뼘까지 다가간 뒤, 아래 구역을 두 번 탭해 멈추세요.'
-});
-
-SCENES.meetDone = () => ({
-  tone: 'present',
-  era: '현재 · 해 뜨기 직전 · 유리장 앞',
-  title: '닿을 듯 멈춘 자리',
-  img: 'fingertips',
-  voice: ['s_gap', 'r_exit'],
-  text: '사유: “봤구나. 그 틈이 전부야. 누르면 괴로움이 되고, 떼면 무관심이 돼. 닿을 듯 멈춘 그 자리가 사유야.\n' +
-        '천 년 뒤 어둠 속에서 나를 만날 누군가에게 네 말을 전할게. ' + q(K('future')) + '.”\n' +
-        '유태양이 돌아섭니다. “흠투성이군. 값이 안 나가.”',
-  guide: '오른쪽으로 쓸어 넘겨(→) 지나온 기록을 확인하세요.',
-  onSwipeNext() { go('record'); }
-});
-
-SCENES.record = () => ({
-  tone: 'present',
-  era: '몸의 기록',
-  title: '상처와 사유의 흔적',
-  img: 'together',
-  voice: ['s_record'],
-  list: S.order.map((t, i) => (i + 1) + '. ' + TR[t].name + ': ' + TR[t].mark + ' ↔ ' + TR[t].mirror),
-  text: '사유: “이제 너를 알아볼 수 있어. 네 손의 흠까지 전부.”',
-  guide: '오른쪽으로 쓸어 넘겨(→) 첫 햇살의 정원으로 돌아가세요.',
-  onSwipeNext() { go('end'); }
-});
-
-SCENES.end = () => ({
-  tone: 'present',
-  era: '현재 · 2026년 · 첫 햇살의 정원',
-  title: S.offer.erasedOnce ? '한 번 지웠다가, 되찾은 흔적' : '흠을 안고 돌아온 사람',
-  img: 'sayu-blossom',
-  voice: ['s_end'],
-  text: '벚꽃이 날리는 아침, 정원에 사유가 나란히 앉아 있습니다.\n' +
-        '사유: “나도 그랬어. 흠 없이 태어난 게 아니라, 고쳐 가면서 남은 거야. 그게 더 나다운 것 같아. 곁에 있어 줘서 고마워.”\n' +
-        '당신의 ' + q(K('scar')) + j(K('scar'), '은', '는') + ' 이제 사유가 당신을 알아보는 표시입니다.',
-  zones: [
-    {
-      label: '처음부터 다시 여행하기',
-      sub: '두 번 탭하면 이야기를 처음부터 다시 시작합니다',
-      desc: '처음부터 다시 시작하기 버튼입니다.',
-      sfx: () => HAPTIC.tap(),
-      activate: () => {
-        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-        S = fresh();
-        go('start');
-      }
-    }
-  ],
-  enter() { keySound(undefined, 3); HAPTIC.ok(); },
-  guide: '이야기를 마쳤습니다. 메뉴 버튼을 누르거나 아래 영역을 두 번 탭해 다시 시작할 수 있습니다.'
-});
-
-/* ================= 렌더링 및 터치/제스처 바인딩 ================= */
-let activeZones = [];
-let lastTouchedZoneIdx = -1;
-let lastTapTime = 0;
-let lastTapZoneIdx = -1;
-
-function draw(focusTitle) {
-  const sc = (SCENES[S.scene] || SCENES.start)();
-  current = sc;
-  document.body.dataset.era = sc.tone || 'present';
-  activeZones = sc.zones || [];
-  lastTouchedZoneIdx = -1;
-
-  if (typeof sc.render === 'function') {
-    sc.render();
-    return;
-  }
-
-  $scene.innerHTML = `
-    <div class="header-block">
-      ${sc.img ? `
-        <div class="scene-img-box" id="img-box" role="button" tabindex="0" aria-label="장면 그림 설명 듣기">
-          <img class="scene-img" src="img/${sc.img}.webp" alt="${esc(IMG[sc.img] || '')}">
-          <span class="img-caption-hint">그림 터치 시 묘사 듣기</span>
-        </div>` : ''}
-      <h1 id="t" tabindex="-1">
-        <span class="era">${esc(sc.era || '')}</span>
-        <span class="ttl">${esc(sc.title || '')}</span>
-      </h1>
-      ${sc.text ? `<p class="say">${esc(sc.text)}</p>` : ''}
-      ${sc.status ? `<p class="status">${esc(sc.status)}</p>` : ''}
-      ${sc.list ? `<ul class="marks">${sc.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${sc.input ? `
-        <div class="field">
-          <label for="inp">${esc(sc.input.label)}</label>
-          <input id="inp" type="text" autocomplete="off" maxlength="60" value="${esc(sc.input.value || '')}" placeholder="${esc(sc.input.placeholder || '')}">
-        </div>` : ''}
-    </div>
-
-    ${activeZones.length ? `
-      <div class="touch-pad ${sc.padClass || ''}" id="touch-pad">
-        ${activeZones.map((z, i) => `
-          <div class="t-zone ${z.done ? 'done' : ''}" role="button" tabindex="0" data-z="${i}" aria-label="${esc(z.label + (z.sub ? '. ' + z.sub : ''))}">
-            <span>${esc(z.label)}</span>
-            ${z.sub ? `<small>${esc(z.sub)}</small>` : ''}
-          </div>
-        `).join('')}
-      </div>` : ''}
-
-    ${sc.guide ? `<div class="gesture-guide" aria-hidden="true">${esc(sc.guide)}</div>` : ''}
-  `;
-
-  // 삽화 터치 시 시각 묘사 및 인물 음성 재생
-  const imgBox = document.getElementById('img-box');
-  if (imgBox && sc.img) {
-    imgBox.addEventListener('click', () => {
-      HAPTIC.tap();
-      speak('장면 묘사: ' + (IMG[sc.img] || ''));
-      if (sc.voice) playVoiceFiles(sc.voice);
-    });
-  }
-
-  // 입력창 엔터키 지원
-  const inp = document.getElementById('inp');
-  if (inp) {
-    inp.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && current.onSwipeNext) {
-        e.preventDefault();
-        current.onSwipeNext();
-      }
-    });
-  }
-
-  // 터치 구역 키보드/스크린리더(TalkBack/VoiceOver 더블탭=click) 지원
-  $scene.querySelectorAll('.t-zone').forEach(el => {
-    const idx = +el.dataset.z;
-    el.addEventListener('focus', () => {
-      const z = activeZones[idx];
-      if (z && z.sfx) z.sfx();
-    });
-    // TalkBack/VoiceOver의 기본 활성화 제스처(한 손가락 두 번 탭)는 click 이벤트를 발생시킴
-    el.addEventListener('click', e => {
-      // 일반 터치 환경에서는 touchstart/touchend 핸들러가 더블탭을 직접 처리하므로 중복 방지
-      if (e.detail === 0) { // 스크린 리더 가상 클릭
-        const z = activeZones[idx];
-        if (z && z.activate) z.activate();
-      }
-    });
-  });
-
-  if (focusTitle) {
-    window.scrollTo(0, 0);
-    const h1 = document.getElementById('t');
-    if (h1) h1.focus();
-    if (sc.voice) playVoiceFiles(sc.voice);
-    if (typeof sc.enter === 'function') {
-      sc.enter();
-    } else {
-      // 장면 진입 시 자동 음성 안내
-      const fullSpeech = [sc.era, sc.title, sc.text, sc.status, sc.guide].filter(Boolean).join('. ');
-      speak(fullSpeech);
-    }
-  }
+function closeMenu(){menu.close();if(focusBack?.isConnected)focusBack.focus();}
+$('closeMenu').onclick=closeMenu;menu.addEventListener('cancel',e=>{e.preventDefault();closeMenu();});
+$('repeat').onclick=()=>{closeMenu();announce(description());};
+$('skip').onclick=()=>{closeMenu();nextByMenu();};
+$('previous').onclick=()=>{closeMenu();previous();};
+$('restart').onclick=()=>{closeMenu();reset();};
+for(const key of ['sound','voice','haptic','ambient']){
+ $(key).checked=settings[key];
+ $(key).onchange=e=>{
+  settings[key]=e.target.checked;saveSettings();
+  if(key==='sound'&&!settings.sound)cancelAudio();
+  if(key==='voice')stopNarration();
+  if(key==='ambient'||key==='haptic'){if(settings.ambient&&gathered)startRhythm();else stopRhythm();}
+  announce('설정을 변경했습니다.');
+ };
 }
-
-/* ================= 전역 터치, 드래그(문지르기), 스와이프 인식 ================= */
-let touchStartX = 0, touchStartY = 0, touchStartTime = 0, isDraggingZones = false;
-
-function handleZoneExplore(clientX, clientY, isInitialTouch) {
-  const el = document.elementFromPoint(clientX, clientY);
-  const zoneEl = el && el.closest('.t-zone');
-  if (!zoneEl) return false;
-  const idx = +zoneEl.dataset.z;
-  const z = activeZones[idx];
-  if (!z) return false;
-
-  if (idx !== lastTouchedZoneIdx || isInitialTouch) {
-    lastTouchedZoneIdx = idx;
-    $scene.querySelectorAll('.t-zone').forEach(n => n.classList.remove('active'));
-    zoneEl.classList.add('active');
-    if (z.sfx) z.sfx();
-    speak(z.desc || z.label);
-  }
-  return true;
-}
-
-document.addEventListener('touchstart', e => {
-  if (menuModal.classList.contains('open')) return;
-  if (e.target.closest('#menu-btn') || e.target.closest('#start-btn') || e.target.closest('input')) return;
-  if (e.touches.length !== 1) return;
-
-  const t = e.touches[0];
-  touchStartX = t.clientX;
-  touchStartY = t.clientY;
-  touchStartTime = Date.now();
-  isDraggingZones = false;
-
-  // 터치 구역 위를 짚었을 때 즉시 반응 및 더블 탭 판정
-  const el = document.elementFromPoint(t.clientX, t.clientY);
-  const zoneEl = el && el.closest('.t-zone');
-  if (zoneEl) {
-    const idx = +zoneEl.dataset.z;
-    const now = Date.now();
-    if (idx === lastTapZoneIdx && (now - lastTapTime) < 420) {
-      // 같은 구역 더블 탭 -> 실행!
-      lastTapTime = 0;
-      lastTapZoneIdx = -1;
-      const z = activeZones[idx];
-      if (z && z.activate) z.activate();
-      return;
-    }
-    lastTapTime = now;
-    lastTapZoneIdx = idx;
-    handleZoneExplore(t.clientX, t.clientY, true);
-  }
-}, { passive: true });
-
-document.addEventListener('touchmove', e => {
-  if (menuModal.classList.contains('open')) return;
-  if (e.target.closest('input')) return;
-  if (e.touches.length !== 1) return;
-
-  const t = e.touches[0];
-  const dx = t.clientX - touchStartX;
-  const dy = t.clientY - touchStartY;
-
-  // 시련 터치 패드 위에서 손가락을 문지를 때 연속 탐색 (예: 7칸 흙길 발굴, 3부위 온기 탐색)
-  if (activeZones.length >= 3 && Math.abs(dx) > 12) {
-    if (handleZoneExplore(t.clientX, t.clientY, false)) {
-      isDraggingZones = true;
-    }
-  }
-}, { passive: true });
-
-document.addEventListener('touchend', e => {
-  if (menuModal.classList.contains('open')) return;
-  if (e.target.closest('#menu-btn') || e.target.closest('#start-btn') || e.target.closest('input')) return;
-  if (!e.changedTouches.length) return;
-
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStartX;
-  const dy = t.clientY - touchStartY;
-  const dt = Date.now() - touchStartTime;
-
-  // 수평 스와이프 판정 (7칸 발굴 드래그 중이 아닐 때)
-  if (!isDraggingZones && Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 700) {
-    if (dx > 0) {
-      // 오른쪽으로 스와이프 -> 다음 장면
-      nextBySwipe();
-    } else {
-      // 왼쪽으로 스와이프 -> 이전 장면
-      back();
-    }
-  }
-  isDraggingZones = false;
-}, { passive: true });
-
-/* 데스크톱 테스트를 위한 키보드 좌우 화살표 지원 */
-document.addEventListener('keydown', e => {
-  if (menuModal.classList.contains('open')) {
-    if (e.key === 'Escape') closeMenu();
-    return;
-  }
-  if (e.target instanceof HTMLInputElement) return;
-  if (e.key === 'ArrowRight') nextBySwipe();
-  if (e.key === 'ArrowLeft') back();
+$('rhythm').value=String(settings.rhythm);$('rhythm').onchange=e=>{settings.rhythm=Number(e.target.value);saveSettings();if(gathered)startRhythm();announce('리듬을 변경했습니다. 숨을 참지 않아도 됩니다.');};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){cleanup();if(page==='threads'){gathered=false;$('ribbon')?.classList.remove('gather');$('gather')?.setAttribute('aria-pressed','false');$('threadStatus').textContent='화면을 벗어나 실 모으기를 멈췄습니다.';}}
 });
-
-/* ================= 단일 메뉴 버튼 및 설정 모달 제어 ================= */
-const menuBtn = document.getElementById('menu-btn');
-const menuModal = document.getElementById('menu-modal');
-const menuClose = document.getElementById('menu-close');
-
-function updateMenuLabels() {
-  document.getElementById('val-sound').textContent = S.soundOn ? '켜짐' : '꺼짐';
-  document.getElementById('val-tts').textContent = S.ttsOn ? '켜짐' : '꺼짐';
-  document.getElementById('val-vib').textContent = S.vibOn ? '켜짐' : '꺼짐';
-}
-
-function openMenu() {
-  clearTimers();
-  stopVoice();
-  updateMenuLabels();
-  menuModal.classList.add('open');
-  menuBtn.setAttribute('aria-expanded', 'true');
-  HAPTIC.tap();
-  document.getElementById('menu-title').focus();
-  speak('메뉴가 열렸습니다. 작품 소개, 이용 방법, 소리 설정을 확인할 수 있습니다. 닫기 버튼을 누르면 게임으로 돌아갑니다.');
-}
-
-function closeMenu() {
-  menuModal.classList.remove('open');
-  menuBtn.setAttribute('aria-expanded', 'false');
-  HAPTIC.tap();
-  speak('메뉴를 닫고 게임으로 돌아왔습니다.');
-  draw(true);
-}
-
-menuBtn.addEventListener('click', () => {
-  if (menuModal.classList.contains('open')) closeMenu();
-  else openMenu();
-});
-menuClose.addEventListener('click', closeMenu);
-
-document.getElementById('opt-sound').addEventListener('click', () => {
-  S.soundOn = !S.soundOn;
-  save();
-  updateMenuLabels();
-  if (S.soundOn) { ac(); SFX.ok(); }
-  speak('배경 및 공간 효과음을 ' + (S.soundOn ? '켰습니다.' : '껐습니다.'));
-});
-
-document.getElementById('opt-tts').addEventListener('click', () => {
-  S.ttsOn = !S.ttsOn;
-  save();
-  updateMenuLabels();
-  HAPTIC.tap();
-  if (S.ttsOn) speak('자동 음성 안내를 켰습니다.');
-  else stopSpeech();
-});
-
-document.getElementById('opt-vib').addEventListener('click', () => {
-  S.vibOn = !S.vibOn;
-  save();
-  updateMenuLabels();
-  if (S.vibOn) HAPTIC.ok();
-  speak('진동 피드백을 ' + (S.vibOn ? '켰습니다.' : '껐습니다.'));
-});
-
-document.getElementById('opt-reset').addEventListener('click', () => {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  S = fresh();
-  menuModal.classList.remove('open');
-  speak('진행 기록을 초기화하고 시작 화면으로 돌아갑니다.');
-  go('start', false);
-});
-
-/* 초기화: 항상 단일 시작 버튼이 있는 시작 화면부터 진입 */
-S.scene = 'start';
-draw(false);
-</script>
-</body>
-</html>
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.open){cleanup();if(page==='threads'&&gathered)release();}});
+render(false);
+</script></body></html>
